@@ -1,6 +1,6 @@
 #version 300 es
 precision highp float;precision highp int;
-uniform vec2 R,J;uniform float L,LB,Z,G,SP;uniform mat3 M;uniform int DBG;uniform highp sampler2D tJ,tA,tS,tV,tR,tT,tE;uniform int ty[2];uniform mat3 MQ[2],MB[2],ML[2];uniform vec3 O[2],SU[2];uniform vec4 LU[2],PL[10];uniform float DK;uniform vec3 ND;out vec4 o;
+uniform vec2 R,J;uniform float L,LB,Z,G,SP;uniform mat3 M;uniform int DBG;uniform highp sampler2D tJ,tA,tS,tV,tR,tT,tE;uniform int ty[2];uniform mat3 MQ[2],MB[2],ML[2];uniform vec3 O[2],SU[2];uniform vec4 LU[2],PL[10];uniform vec2 VS;uniform float DK,BZ,SPN,ISC;uniform vec3 ND;out vec4 o;
 
 const float PI=3.14159265;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -9,11 +9,15 @@ float px;// angle couvert par un pixel, après déformation
 vec3 tx(sampler2D t,vec2 u,float ech,float b){float w=float(textureSize(t,0).x);return textureLod(t,u,max(0.,log2(ech*w/(2.*PI))+b)).rgb;}
 // Couleur d'un corps noir (approximation de Helland), linéaire
 vec3 noir(float K){float t=K/100.;vec3 c;c.r=t<=66.?1.:1.2929*pow(t-60.,-.1332);c.g=t<=66.?.39*log(t)-.6318:1.1299*pow(t-60.,-.0755);c.b=t>=66.?1.:t<=19.?0.:.5432*log(t-10.)-1.1963;return pow(clamp(c,0.,1.),vec3(2.2));}
+float ZZ=.002,DP=1.;// fréquence reçue / fréquence émise
+// Corps noir vu avec un décalage D : il reste un corps noir, à la température T x D. Rapport exact à 610, 550 et 465 nm.
+vec3 dop(float T){vec3 h=vec3(23587.,26160.,30942.)/T;return (exp(min(h,vec3(80.)))-1.)/(exp(min(h/DP,vec3(80.)))-1.);}
 vec3 etoiles(vec3 q,float z){vec3 a=abs(q);int f;vec2 u;if(a.x>=a.y&&a.x>=a.z){f=q.x>0.?0:1;u=q.yz/a.x;}else if(a.y>=a.z){f=q.y>0.?2:3;u=q.xz/a.y;}else{f=q.z>0.?4:5;u=q.xy/a.z;}
-ivec2 c=clamp(ivec2((u*.5+.5)*48.),0,47);vec3 s=vec3(0);float sg=.00052*z+.00008;for(int i=0;i<4;i++){vec4 e=texelFetch(tE,ivec2(c.x*8+i*2,c.y+48*f),0);if(e.w<=0.)break;float bv=texelFetch(tE,ivec2(c.x*8+i*2+1,c.y+48*f),0).x;vec3 w=q-e.xyz;float d2=dot(w,w);float K=4600.*(1./(.92*bv+1.7)+1./(.92*bv+.62));s+=noir(K)*e.w*2.4*(exp(-d2/(sg*sg))+.012*sg/(sqrt(d2)+sg*1.5)*smoothstep(.011,.0,sqrt(d2)));}return s;}
+ivec2 c=clamp(ivec2((u*.5+.5)*48.),0,47);vec3 s=vec3(0);float sg=(.00052*z+.00008)*clamp(px/ZZ*.8,1.,5.);for(int i=0;i<4;i++){vec4 e=texelFetch(tE,ivec2(c.x*8+i*2,c.y+48*f),0);if(e.w<=0.)break;float bv=texelFetch(tE,ivec2(c.x*8+i*2+1,c.y+48*f),0).x;vec3 w=q-e.xyz;float d2=dot(w,w);float K=4600.*(1./(.92*bv+1.7)+1./(.92*bv+.62));s+=noir(K)*dop(K)/max(dop(5772.),vec3(1e-9))*e.w*2.4*(exp(-d2/(sg*sg))+.012*sg/(sqrt(d2)+sg*1.5)*smoothstep(.011,.0,sqrt(d2)));}return s;}
 vec3 ciel(vec3 d,int i){vec3 q=MQ[i]*d;const mat3 GA=mat3(-.0548755604,.4941094279,-.8676661490,-.8734370902,-.4448296300,-.1980763734,-.4838350155,.7469822445,.4559837762);vec3 g=GA*q;vec2 u=vec2(.5-atan(g.y,g.x)/(2.*PI),.5+asin(clamp(g.z,-1.,1.))/PI);vec3 m=tx(tV,u,px,1.6);m=pow(m,vec3(1.25))*2.3;vec3 c=m+etoiles(q,Z);
 for(int k=0;k<5;k++){vec4 p=PL[i*5+k];float r=length(d-p.xyz);float s=.0007*Z+.0001;c+=p.w*vec3(1.,.93,.82)*(exp(-r*r/(s*s))+.015*s/(r+s)*smoothstep(.02,0.,r));}
-float a=acos(clamp(dot(d,SU[i]),-1.,1.)),ra=ty[i]==0?.00465:.000487,j=ty[i]==0?1.:.25;if(a<ra){float mu=sqrt(1.-a*a/(ra*ra));c+=vec3(1.,.96,.9)*40.*(.4+.6*mu);}c+=vec3(1.,.9,.78)*j*(.0011/(a*a+.0004)+.0016/(a+.03)*smoothstep(1.2,.0,a));return c;}
+float a=acos(clamp(dot(d,SU[i]),-1.,1.)),ra=ty[i]==0?.00465:.000487,j=(ty[i]==0?1.:.25)*(i==0?VS.x:VS.y);if(a<ra){float mu=sqrt(1.-a*a/(ra*ra));c+=vec3(1.,.96,.9)*40.*(.4+.6*mu);}if(ty[i]==0&&j<.05&&a<.05){vec2 h=eqr(normalize(cross(d,SU[i])));c+=(1.-j*20.)*vec3(.85,.9,1.)*.9*exp(-max(0.,a-ra)*(260.+120.*sin(h.x*38.)))*step(ra*.98,a);}// couronne : illustration
+c+=vec3(1.,.9,.78)*j*(.0011/(a*a+.0004)+.0016/(a+.03)*smoothstep(1.2,.0,a));return c;}
 vec3 lune(vec3 d,int i,vec3 c){vec4 L=LU[i];if(L.w<=0.)return c;vec3 w=d-L.xyz*dot(d,L.xyz);float r=length(w)/L.w;if(dot(d,L.xyz)<0.||r>1.)return c+vec3(.8,.85,1.)*.0006*max(0.,ND.x)/(r*r+.5)*step(0.,dot(d,L.xyz));vec3 n=w/L.w-L.xyz*sqrt(1.-r*r);float mu0=dot(n,SU[i]),mu=sqrt(1.-r*r);vec2 u=eqr(ML[i]*n);float al=textureLod(tS,u,max(0.,log2(px/L.w*326.))).g;al=pow(al,2.2);float l=mu0>0.?2.*mu0/(mu0+mu+.02):0.;return vec3(1.,.97,.92)*al*(l*.95+.006);}
 // Terre : rayon 1, diffusion de Rayleigh, océans, relief, nuages, villes
 vec3 terre(vec3 d,int i,vec3 fond){vec3 o=O[i],v=MB[i]*d,s=MB[i]*SU[i];float b=dot(o,v),cc=dot(o,o)-1.,D=b*b-cc;const vec3 tau=vec3(.046,.108,.265);float ph=.75*(1.+pow(dot(v,s),2.));
@@ -42,17 +46,25 @@ vec4 ellis(vec3 v,float l0){float pl=v.z,s=length(v.xy);vec3 t=s>1e-6?vec3(v.xy/
 for(int i=0;i<230;i++){float r2=l*l+1.,d=.045*sqrt(r2);float lm=l+.5*d*pl,pm=pl+.5*d*b2*l/(r2*r2),m2=lm*lm+1.;l+=d*pm;pl+=d*b2*lm/(m2*m2);f+=d*b/m2;if(abs(l)>60.&&l*pl>0.)break;}
 float r=sqrt(l*l+1.),g=l>0.?1.:-1.;vec3 er=cos(f)*z+sin(f)*t,et=-sin(f)*z+cos(f)*t;return vec4(normalize(pl*g*er+b/r*et),g);}
 
-// Schwarzschild, rs = 1. Disque de gaz (Shakura-Sunyaev) : température, effet Doppler et décalage gravitationnel
-vec4 trou(vec3 v,float r0,out vec4 dq){dq=vec4(0);float s=length(v.xy);vec3 t=s>1e-6?vec3(v.xy/s,0.):vec3(1,0,0),z=vec3(0,0,1);float f0=sqrt(1.-1./r0);vec2 x=vec2(r0,0),u=vec2(v.z*f0,s);float h2=x.x*u.y;h2*=h2;float b=r0*s/f0;vec3 Lz=-b*cross(z,t);float nz=dot(ND,z),nt=dot(ND,t),a0=x.x*nz;float tr=1.;
-for(int i=0;i<300;i++){float r=length(x);if(r<1.)return vec4(0);if(r>80.&&dot(x,u)>0.)break;float d=.045*r/length(u);vec2 a=-1.5*h2*x/pow(r,5.),m=x+.5*d*u,w=u+.5*d*a;float q=length(m);vec2 y=x+d*w;float a1=y.x*nz+y.y*nt;
-if(DK>.5&&a0*a1<0.){vec2 c=mix(x,y,a0/(a0-a1));float R=length(c);if(R>3.&&R<13.){float Om=sqrt(.5/(R*R*R)),g=sqrt(1.-1.5/R)/(1.-Om*dot(Lz,ND))/f0;float F=pow(R,-3.)*(1.-sqrt(3./R));float T=9500.*pow(F/.00209,.25)*g;vec3 P=c.x*z+c.y*t,e1=normalize(cross(ND,vec3(.31,.17,.93))),e2=cross(ND,e1);float fi=atan(dot(P,e2),dot(P,e1));float n=0.,am=.5;for(int k=0;k<4;k++){float fq=pow(2.,float(k));vec2 k2=vec2(R*2.6*fq,(fi/(2.*PI)+R*.11)*6.*fq);vec2 ii=floor(k2),ff=fract(k2);ff=ff*ff*(3.-2.*ff);float per=6.*fq;n+=am*mix(mix(h1(vec2(ii.x,mod(ii.y,per))),h1(vec2(ii.x+1.,mod(ii.y,per))),ff.x),mix(h1(vec2(ii.x,mod(ii.y+1.,per))),h1(vec2(ii.x+1.,mod(ii.y+1.,per))),ff.x),ff.y);am*=.5;}
-float op=smoothstep(3.,3.3,R)*smoothstep(13.,9.,R)*(.55+.45*n);float I=F/.00209*pow(g,4.)*(.45+1.1*n);dq.rgb+=tr*op*noir(clamp(T,1100.,30000.))*I*.42;dq.a=1.;tr*=1.-op*.92;if(tr<.02)return vec4(0);}}
-a0=a1;x=y;u+=d*(-1.5*h2*m/pow(q,5.));}
-u=normalize(u);dq.a=1.-tr;return vec4(u.x*z+u.y*t,1.);}
+// Kerr : trou noir en rotation, unités GM/c² = 1. Temps de Mino : r suit un polynôme, la direction n une équation
+// sans singularité aux pôles, et l'entraînement de l'espace (psi) s'ajoute comme une rotation autour de l'axe ND.
+vec3 tourn(vec3 p,float a){return p*cos(a)+cross(ND,p)*sin(a)+ND*dot(ND,p)*(1.-cos(a));}
+vec4 trou(vec3 v,float rs,out vec4 dq){dq=vec4(0);float a=SPN,a2=a*a,r=2.*rs,rp=1.+sqrt(1.-a2);vec3 n=vec3(0,0,1);float u=ND.z,s2=1.-u*u;vec3 ph=normalize(cross(ND,n)),th=cross(ph,n);
+float Sg=r*r+a2*u*u,De=r*r-2.*r+a2,A=(r*r+a2)*(r*r+a2)-De*a2*s2,gp=sqrt(A*s2/Sg),al=sqrt(Sg*De/A),om=2.*a*r/A,L=-gp*dot(v,ph),E=al+om*L,xi=L/E,y=1./r,p=-sqrt(De*Sg)*dot(v,n)/E*y*y,pt=sqrt(Sg)*dot(v,th)/E;
+vec3 w=pt*th-xi/sqrt(s2)*ph;float et=pt*pt-a2*u*u+xi*xi*u*u/s2,B=a2-xi*xi-et,K1=et+(xi-a)*(xi-a),psi=0.,tr=1.,ri=ISC;vec3 e1=normalize(cross(ND,vec3(.31,.17,.93))),e2=cross(ND,e1);
+for(int i=0;i<480;i++){if(y*rp*1.008>1.)return vec4(0);if(y<.006&&p<0.)break;float h=.034*y,g=.5*h,z0=dot(n,ND);
+float ym=y+g*p,pm=p+g*(B*y+3.*K1*y*y-2.*a2*et*y*y*y),rm=1./ym;vec3 nm=n+g*w,wm=w+g*(-dot(w,w)*n+a2*z0*(ND-z0*n));float zm=dot(nm,ND);
+float y1=y+h*pm,q1=psi-h*(a*(rm*rm+a2-a*xi)/max(1e-3,rm*rm-2.*rm+a2)-a);p+=h*(B*ym+3.*K1*ym*ym-2.*a2*et*ym*ym*ym);vec3 n1=normalize(n+h*wm);w+=h*(-dot(wm,wm)*nm+a2*zm*(ND-zm*nm));float z1=dot(n1,ND);
+if(DK>.5&&z0*z1<0.){float f=z0/(z0-z1),R=1./mix(y,y1,f);if(R>ri&&R<26.){float q=pow(R,1.5),ut=(q+a)/sqrt(max(1e-4,R*R*R-3.*R*R+2.*a*q)),G1=1./(E*ut*(1.-xi/(q+a)));float F=pow(ri/R,3.)*(1.-sqrt(ri/R))/.05666;float T=9500.*pow(6./ri,.75)*pow(F,.25)*G1;vec3 P=tourn(normalize(mix(n,n1,f)),mix(psi,q1,f));float fi=atan(dot(P,e2),dot(P,e1)),R2=R*.5,nn=0.,am=.5;for(int k=0;k<4;k++){float fq=pow(2.,float(k));vec2 k2=vec2(R2*2.6*fq,(fi/(2.*PI)+R2*.11)*6.*fq);vec2 ii=floor(k2),ff=fract(k2);ff=ff*ff*(3.-2.*ff);float per=6.*fq;nn+=am*mix(mix(h1(vec2(ii.x,mod(ii.y,per))),h1(vec2(ii.x+1.,mod(ii.y,per))),ff.x),mix(h1(vec2(ii.x,mod(ii.y+1.,per))),h1(vec2(ii.x+1.,mod(ii.y+1.,per))),ff.x),ff.y);am*=.5;}
+float op=smoothstep(ri,ri*1.1,R)*smoothstep(26.,18.,R)*(.55+.45*nn);dq.rgb+=tr*op*noir(clamp(T,1100.,30000.))*F*pow(G1,4.)*(.45+1.1*nn)*.42*pow(6./ri,1.9);dq.a=1.;tr*=1.-op*.92;if(tr<.02)return vec4(0);}}
+y=y1;n=n1;psi=q1;}
+dq.a=1.-tr;return vec4(normalize(tourn(-p*n+y*w,psi)),1.);}
 void main(){vec2 f=gl_FragCoord.xy;
 if(DBG==1){float a=3.14159265*(f.x/R.x);o=ellis(vec3(sin(a),0,cos(a)),L);return;}
+if(DBG==2){float a=3.14159265*(f.x/R.x-.5)*.8;vec4 x;o=trou(normalize(vec3(sin(a),.2*cos(a),-cos(a))),LB,x);return;}
 f+=J;vec2 c=R*.5,e=R;bool bh=false;if(SP>.5){bool ho=R.x>=R.y*.9;bh=ho?f.x>R.x*.5:f.y<R.y*.5;if(ho){c.x=R.x*(bh?.75:.25);e.x*=.5;}else{c.y=R.y*(bh?.25:.75);e.y*=.5;}if(abs(ho?f.x-R.x*.5:f.y-R.y*.5)<1.5){o=vec4(.6);return;}}
-float zz=Z*2./min(e.x,e.y);vec3 v=M*normalize(vec3((f-c)*zz,-1.));vec4 dq=vec4(0);vec4 d=bh?trou(v,LB,dq):ellis(v,L);
-vec3 ax=dFdx(d.xyz),ay=dFdy(d.xyz);px=clamp(max(length(ax),length(ay)),zz*.05,.35);if(d.w==0.){o=vec4(dq.rgb,1);return;}
+float zz=Z*2./min(e.x,e.y);ZZ=zz;vec3 v=M*normalize(vec3((f-c)*zz,-1.));if(BZ!=0.){float ga=1./sqrt(1.-BZ*BZ),k=1.-BZ*v.z;DP=1./(ga*k);v=vec3(v.xy/(ga*k),(v.z-BZ)/k);}// aberration : direction vue par le voyageur -> direction au repos
+vec4 dq=vec4(0);vec4 d=bh?trou(v,LB,dq):ellis(v,L);
+vec3 ax=dFdx(d.xyz),ay=dFdy(d.xyz);px=clamp(max(length(ax),length(ay)),zz*.05,.35);/*GR*/if(d.w==0.){o=vec4(dq.rgb,1);return;}
 int i=d.w>0.?0:1;vec3 q=i==0?d.xyz:vec3(-d.x,d.yz);// un miroir rétablit la droite et la gauche de l'autre côté
-vec3 k=grid(q,scene(q,i),i==0?vec3(.35,.6,1.):vec3(1.,.75,.3))*(1.-dq.a)+dq.rgb;o=vec4(min(k,vec3(40.)),1.);}
+vec3 k=grid(q,scene(q,i)*dop(5772.),i==0?vec3(.35,.6,1.):vec3(1.,.75,.3))*(1.-dq.a)+dq.rgb;o=vec4(min(k,vec3(40.)),1.);}

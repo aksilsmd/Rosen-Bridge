@@ -18,11 +18,14 @@ An open-source 3D laboratory for spacetime, running in your browser with real as
 | Step out 20 years earlier and compare the real sky of both dates | Play cosmic history from the Big Bang to 10¹⁰⁰ years, or move by year, century or billion years | Plot formulas and solve equations of motion |
 | Test the paradox: a ball that hits its younger self | Drop an asteroid, explode a nearby star, send a black hole through the solar system | Let an AI run experiments and write the report |
 
+**New in 1.1:** ray-traced rotating black holes, relativistic aberration and Doppler, guided tours (including the real eclipse of 12 August 2026), follow any light ray, share links, video and HD export. See [CHANGELOG](CHANGELOG.md).
+
 Hover over any object for its details. The interface is in French for now: [translating it](ROADMAP.md) is the best first contribution.
 
 | | |
 |---|---|
 | ![Black hole with gas disc](docs/images/black-hole.jpg) | ![Real galaxies](docs/images/galaxies.jpg) |
+| ![Aberration and Doppler at half the speed of light](docs/images/speed.jpg) | ![Death of a massive star](docs/images/star-death.jpg) |
 | ![Asteroid impact map](docs/images/impact.jpg) | ![Cosmic history](docs/images/history.jpg) |
 | ![Black hole merger signal](docs/images/merger.jpg) | ![Forecast and last date to act](docs/images/forecast.jpg) |
 
@@ -64,7 +67,7 @@ flowchart LR
 
 ## Can you trust the numbers?
 
-Press **Vérifier** in the app: 60 checks run again on your own device. Examples:
+Press **Vérifier** in the app: 74 checks run again on your own device. Examples:
 
 | Check | Obtained | Reference |
 |---|---|---|
@@ -73,6 +76,7 @@ Press **Vérifier** in the app: 60 checks run again on your own device. Examples
 | Final mass of GW150914 | 63 Suns | 63.1 (LIGO) |
 | Chelyabinsk airburst altitude | 31 km | about 30 km |
 | GPU light deflection against CPU integration | 0.03° maximum gap | 0° |
+| Kerr shadow edge, spin 0.99 | −4.1564° and 12.9816° | −4.1566° and 12.9817° (exact formula) |
 
 Method, limits and known weak points: [Validation](docs/VALIDATION.md).
 

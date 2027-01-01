@@ -10,13 +10,13 @@ rd = lambda p: (R / p).read_text(encoding='utf-8')
 M = sorted((R / 'src/modules').glob('*.js')); mod = lambda a, b: ''.join(m.read_text(encoding='utf-8') for m in M if a <= int(m.name[:2]) <= b)
 page = rd('src/page.html'); data = {**json.loads(rd('data/images.json')), **json.loads(rd('data/catalogues.json'))}
 CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; "
-       "connect-src http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'")
+       "worker-src blob:; media-src blob:; connect-src http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'")
 DESC = ('Interactive 3D wormhole, black hole and universe simulator with real astronomical data. '
         'Simulateur 3D de trou de ver, de trou noir et d’Univers avec de vraies données.')
 
 def html():
     s = page
-    for tag, txt in (('/*MOTEUR*/', mod(1, 3)), ('/*MODULES*/', mod(4, 9)), ('/*ASSISTANT*/', mod(10, 10)),
+    for tag, txt in (('/*MOTEUR*/', '/*<OUVRIER*/' + mod(1, 3) + '/*OUVRIER>*/\n'), ('/*MODULES*/', mod(4, 9)), ('/*ASSISTANT*/', mod(10, 11)),
                      ('/*SHADER*/', rd('src/shader.glsl').strip()), ('/*TEX*/', json.dumps(data))):
         assert s.count(tag) == 1, f'marker {tag} must appear once in src/page.html'
         s = s.replace(tag, txt)
