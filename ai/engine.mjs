@@ -129,6 +129,29 @@ const NM={32349:'Sirius',30438:'Canopus',69673:'Arcturus',71683:'Alpha du Centau
 const JB=2461406.5,jdBase=()=>JB+S.hr/24;
 const {uni,dot,cr,sub}=Ciel,mul=(m,v)=>m.map(r=>dot(r,v)),tr=m=>[0,1,2].map(i=>m.map(r=>r[i])),mm=(a,b)=>a.map(r=>[0,1,2].map(j=>r[0]*b[0][j]+r[1]*b[1][j]+r[2]*b[2][j])),col=m=>[m[0][0],m[1][0],m[2][0],m[0][1],m[1][1],m[2][1],m[0][2],m[1][2],m[2][2]];
 let CT=null,tmpl=0;const cat=()=>{if(CT)return CT;const b=Uint8Array.from(atob(TX.et),c=>c.charCodeAt(0)),d=new DataView(b.buffer);CT=[];for(let i=0;i<b.length;i+=12){const ra=d.getInt16(i+4,1)/32767*Math.PI,de=d.getInt16(i+6,1)/32767*Math.PI/2;CT.push({id:d.getUint32(i,1),v:[Math.cos(de)*Math.cos(ra),Math.cos(de)*Math.sin(ra),Math.sin(de)],m:d.getUint16(i+8,1)/1000-2,b:d.getInt16(i+10,1)/1000})}return CT};
+// Local galactic axes (ICRS to Galactic). Origin = Sun at 2027-01-01 00 UTC.
+// Same circular model as depG. Take the difference BEFORE converting to AU.
+const transit = (() => {
+  const basis = [
+    [-.0548755604,-.8734370902,-.4838350155],
+    [.4941094279,-.4448296300,.7469822445],
+    [-.8676661490,-.1980763734,.4559837762]
+  ];
+  const radius = 26700, auPerLY = 299792.458*31557600/Ciel.AU;
+  const position = day => {
+    if (!Number.isFinite(day) || day < -82000 || day > 8700)
+      throw new RangeError('Date hors du domaine des éléments orbitaux');
+    const angle = anG(radius,0,day/365.25);
+    const sun = [2*Math.sin(angle/2)**2,-Math.sin(angle),0].map(x=>x*radius*auPerLY);
+    const planets = Object.keys(Ciel.EL).map(name=>{
+      const v = Ciel.helio(name,2461406.5 + day);
+      return {name, radius:Math.hypot(...v), xyz:basis.map((row,i)=>sun[i]+Ciel.dot(row,v))};
+    });
+    return {sun,planets};
+  };
+  position.rotate = vec=>basis.map(row=>Ciel.dot(row,vec));
+  return position;
+})();
 // ===== Info-bulles : chaque dessin déclare ses zones sensibles =====
 let HS=[],MU=null;const zone=(X,Y,r,t,l,s='c')=>HS.push({X,Y,r,t,l,s});
 const GL_={'gorge':'Le passage le plus étroit du trou de ver. Son rayon s’appelle a.','horizon':'La frontière d’un trou noir : rien n’en ressort, pas même la lumière.','autre côté':'L’autre extrémité : un autre lieu, ou une autre date.','notre côté':'L’entrée du côté de la Terre.','toi':'Ta position. Change-la avec le curseur.','étoile':'L’étoile lointaine dont la lumière est déviée.','boule':'La boule qui sort du trou de ver avant d’y entrer et se percute elle-même.','matière':'La matière exotique : son énergie est négative. Jamais observée en quantité utile.'};
@@ -138,7 +161,7 @@ const survol=(X,Y)=>{const t=TB[tab];let m=null,d0=1e9;for(const z of HS){const 
 // ===== Passe de rendu commune =====
 const passe=(force,max,dess)=>{if(motGL||perdu)return;const q=HDL||Math.min(devicePixelRatio||1,2)*ech,w=Math.max(2,Math.round(cg.clientWidth*q)),h=Math.max(2,Math.round(cg.clientHeight*q));if(!fb[0]||fb[0].w!=w||fb[0].h!=h){for(const f of fb){gl.deleteTexture(f.t);gl.deleteFramebuffer(f.f)}fb=[cible(w,h)];cg.width=w;cg.height=h;nb=0}if(sale)nb=0;if(!hdr)max=1;if(nb>=max&&!force)return;const k=nb>=max?max:nb;
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb[0].f);gl.viewport(0,0,w,h);if(!k||k==max){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}const j=k==max?0:k;gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);dess(w,h,j);gl.disable(gl.BLEND);const n=j+1;nb=n>=max?MAXI:n;
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(pt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fb[0].t);gl.uniform2f(Ut.R,w,h);gl.uniform1f(Ut.N,n);gl.uniform1i(Ut.T,0);gl.drawArrays(gl.TRIANGLES,0,3);sale=false};
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(pt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fb[0].t);gl.uniform2f(Ut.R,w,h);gl.uniform1f(Ut.N,n);gl.uniform1i(Ut.T,0);gl.uniform1f(Ut.EX,2**S.ex);gl.uniform1f(Ut.BL,S.bl);gl.drawArrays(gl.TRIANGLES,0,3);sale=false};
 const rend=f=>{const t=TB[tab];t.vue?t.vue(f):trace(t.d3==2,f)};
 // ===== Carte de l'Univers : 5 catalogues réels + illustrations signalées =====
 const LY=9.4607e15,UA_=1.495978707e11,MP=3.0857e22;
@@ -336,13 +359,18 @@ if(cov>0.&&avant){float h=sqrt(max(0.,1.-p2*p2));vec3 q=pe-h*v,n=normalize(q*f),
 if(ty==1){vec3 K=Cl*mix(vec3(1.5,1.26,.98),vec3(1.),smoothstep(12.,300.,D));float mu=mv,g=dot(tx_==1?al:vec3(.5),vec3(.33));float gr=br(q*90.+tps*.02)*.5+br(q*260.-tps*.03)*.5;c=K*(.35+.65*pow(mu,.6))*(tx_==1?.3+g*1.5:.8+.4*gr)*mix(.95,3.4,smoothstep(12.,300.,D));}
 else if(ty==2){vec3 A=lu(tA,u+vec2(0.),e/mv,-.2);float eau=smoothstep(.4,.6,A.b),nu=smoothstep(.06,.85,A.g),la=abs(asin(clamp(q.z,-1.,1.)));al=lu(tJ,u,e/mv,-.3);al=mix(al*1.05,vec3(.008,.028,.07)+al*.12,eau*(1.-smoothstep(.35,.6,al.r)));
 float glc=smoothstep(Cl.x-.06,Cl.x+.06,la+(br(q*9.)-.5)*.18);al=mix(al,vec3(.82,.86,.9),glc*.93*step(Cl.x,1.6));nu*=1.-.6*glc;if(Cl.y>0.){al=mix(al,mix(vec3(.55,.36,.2),vec3(.5,.2,.08),Cl.y),Cl.y);eau*=1.-Cl.y;nu=mix(nu,min(1.,nu*.4),Cl.y);}
+// Cloud microstructure and warm grazing light. Decorative sub-grid noise.
+float fine=br(q*155.)-.5;
+nu=clamp(nu+fine*nu*(1.-nu)*.96,0.,1.);
 float j=smoothstep(-.03,.08,m0)*es;vec3 hv=normalize(Su-v0);c=al*max(0.,m0)*es*1.25;c+=eau*(1.-nu)*(1.-glc)*(pow(max(0.,dot(n,hv)),500.)*.35+pow(max(0.,dot(n,hv)),60.)*.06)*j;c=mix(c,vec3(.95)*max(0.,m0+.03)*es,nu*.92);float ni=1.-smoothstep(-.18,0.,m0);c+=pow(A.r,1.5)*vec3(1.,.68,.34)*1.7*ni*(1.-.7*nu)*Cl.z;
+c+=vec3(.29,.089,.024)*exp(-abs(m0)*19.)*(.25+.75*nu)*es*Ha;
 c+=At*(pow(1.-mv,2.2)*.75+.035)*smoothstep(-.14,.3,m0)*es*Ha;
-if(Ha>0.){float ph=asin(clamp(dot(q,vec3(.0,.15,.9887)),-1.,1.));float au=exp(-pow((abs(ph)-Oc[3].x)/.06,2.))*(.4+.6*br(vec3(q.xy*14.,tps*.3)))*smoothstep(.1,-.15,m0)*Oc[3].y;c+=au*vec3(.1,.95,.35)*.7;}}
-else{if(tx_==0&&ty!=3)al*=.82+.36*br(q*7.)*br(q*23.+3.);float l=ty==0?2.*max(0.,m0)/(max(0.,m0)+mv+.02)*.9:pow(max(0.,m0),.85)*pow(mv,.16)*.88;if(ty==4){float k=-p.z/Su.z;if(k>0.){vec3 w_;l*=1.-.88*anA(length((p+k*Su).xy),e,w_);}al=lu(tR,u,e/mv,0.);}c=al*l*es+al*te*max(0.,m0)*vec3(.16,.04,.012);c+=al*.0025;c+=At*pow(1.-mv,2.5)*.6*smoothstep(-.15,.3,m0)*es*Ha;}
+if(Ha>0.){float ph=asin(clamp(dot(q,vec3(.0,.15,.9887)),-1.,1.));float au=exp(-pow((abs(ph)-Oc[3].x)/.06,2.))*(.4+.6*br(vec3(q.xy*14.,tps*.3)))*(1.-smoothstep(-.15,.1,m0))*Oc[3].y;c+=au*vec3(.1,.95,.35)*.7;}}
+else{if(ty==3&&D>70.)al*=1.+.055*(br(vec3(q.xy*9.,q.z*190.))-.5);
+if(tx_==0&&ty!=3)al*=.82+.36*br(q*7.)*br(q*23.+3.);float l=ty==0?2.*max(0.,m0)/(max(0.,m0)+mv+.02)*.9:pow(max(0.,m0),.85)*pow(mv,.16)*.88;if(ty==4){float k=abs(Su.z)>.000001?-p.z/Su.z:-1.;if(k>0.){vec3 w_;l*=1.-.88*anA(length((p+k*Su).xy),e,w_);}al=lu(tR,u,e/mv,0.);}c=al*l*es+al*te*max(0.,m0)*vec3(.16,.04,.012);c+=al*.0025;c+=At*pow(1.-mv,2.5)*.6*smoothstep(-.15,.3,m0)*es*Ha;}
 a=cov;c*=cov;}
 if(Ha>0.&&avant&&p2>1.-w&&ty!=1){float al_=p2-1.,m0=dot(normalize(pe*f),Su),H=.012;float g=exp(-max(0.,al_)/H)*smoothstep(-.3,.25,m0)*Ha*(1.-cov);c+=At*g*.85;a=max(a,min(1.,g*.35));}
-if(ty==1&&p2>1.&&avant)c+=Cl*mix(.45,1.,smoothstep(12.,300.,D))*(.5*exp(-(p2-1.)*9.)+.16/(1.+pow((p2-1.)*3.,2.)))*(1.-cov)*smoothstep(3.,1.6,p2);
+if(ty==1&&p2>1.&&avant)c+=Cl*mix(.45,1.,smoothstep(12.,300.,D))*(.5*exp(-(p2-1.)*9.)+.16/(1.+pow((p2-1.)*3.,2.)))*(1.-cov)*(1.-smoothstep(1.6,3.,p2));
 if(ty==4){vec3 o3=-(B*Ce);float t=-o3.z/v0.z;if(t>0.&&t<tp){vec3 p=o3+t*v0,k;float an=anA(length(p.xy),px*t/max(.05,abs(v0.z)),k);if(an>0.){vec3 pf=p*f,sf=Su*f;float B3=dot(pf,sf),A3=dot(sf,sf),D3=B3*B3-A3*(dot(pf,pf)-1.),om=D3>0.&&B3<0.?1.-smoothstep(0.,.02,D3):1.;bool me=o3.z*Su.z>0.;float l=me?1.1:.55*(1.-an)+.1;vec3 r=k*k*2.1*l*om;c=mix(c,r,an);a=mix(a,1.,an);}}}
 if(ty==5&&avant){float s=p2/2.6;a=1.-smoothstep(.97,1.,s);c=vec3(1.,.75,.45)*exp(-pow((s-1.06)/.05,2.))*1.3+vec3(1.,.5,.2)*.25*exp(-max(0.,s-1.)*3.)*(1.-a);}
 o=vec4(c,a);}`;
@@ -473,6 +501,74 @@ let PC=null;const KC=['R','J','MO','T','OP','GR','ST','AG','ISO','BH','RIP','TI'
 const cosmos=(f,v,max=6)=>passe(f,max,(w,h,j)=>{if(!PC||PC.g!=gp){PC={g:gp,p:prog(VS,FC),U:{}};for(const k of KC)PC.U[k]=gl.getUniformLocation(PC.p,k)}gl.useProgram(PC.p);const U_=PC.U;gl.uniform2f(U_.R,w,h);gl.uniform2f(U_.J,...jet(j));gl.uniform1i(U_.MO,v.MO);for(const k of KC.slice(3))gl.uniform1f(U_[k],v[k]??0);gl.drawArrays(gl.TRIANGLES,0,3)});
 const vueHist=f=>{const e=etat();cosmos(f,e.mort?{MO:0}:{MO:0,T:Math.min(1e30,e.T),OP:e.op,GR:e.gr,ST:e.st,AG:e.ag,ISO:e.iso,BH:e.bh,RIP:e.rip,TI:S.hu*.3});cadre();HS=[];if(motGL)return;const X=u=>24+(W-48)*u/100,Y0=H-74;x.fillStyle='#0009';x.fillRect(0,Y0-26,W,100);lig([[X(0),Y0],[X(100),Y0]],C.line,4);lig([[X(0),Y0],[X(S.hu),Y0]],C.ac,4);const ph=[[0,38,'Univers jeune'],[38,70,W<560?'Étoiles':'Ère des étoiles (échelle régulière)'],[70,100,'Futur lointain']];for(const[a,b,n]of ph){txt(n,(X(a)+X(b))/2,Y0-10,C.mut,'center',13);if(a)lig([[X(a),Y0-20],[X(a),Y0+8]],C.line,1.5)}for(const v of EV){const u=uDeT(v[0]),p=univ();if(p.rip&&v[0]>p.rip)continue;pt2(X(u),Y0,Math.abs(v[0]-NOW)<1?6:4,v[3]=='h'?'#ffb39e':C.b);zone(X(u),Y0,11,v[1],['Date : '+duree(v[0])+' après le Big Bang',v[2]],v[3])}const p=univ();if(p.rip){const u=uDeT(p.rip);pt2(X(u),Y0,6,'#c79bff');zone(X(u),Y0,13,'Grande déchirure',['L’expansion devient infinie et défait tout, jusqu’aux atomes.','Seulement si w est inférieur à −1.'],'h')}pt2(X(S.hu),Y0,8,C.ac)};
 const resHist=()=>{const e=etat(),p=univ();if(e.mort)return[['h','Grande déchirure','avec w < −1, l’expansion devient infinie : galaxies, étoiles puis atomes sont défaits']];const ev=proEv(e.t),dp=e.t-p.age;return[[ev[3],ev[1],ev[2]],['c',Math.abs(dp)<.6*ANs?'Aujourd’hui':(dp<0?'il y a ':'dans ')+duree(Math.abs(dp)),duree(e.t)+' après le Big Bang'],['c',e.T<1e-250?'Presque 0 K':e.T>1e-3?nf(e.T)+' K':nf(e.T,2)+' K',e.t<10?'température, ordre de grandeur à cette époque':'température du rayonnement fossile'],['c',e.x>600?'Plus de 10²⁵⁰ fois':e.a>1e4?'× '+nf(e.a,2):e.a>=1?'× '+nf(e.a):'÷ '+nf(1/e.a),'taille des distances par rapport à aujourd’hui'],['c',nf(Cosmo.H(e.a,p)*3.0857e19,3)+' km/s par mégaparsec','vitesse d’expansion à cette date'],['c',nf(p.age/A9,4)+' milliards d’années','âge de l’Univers avec tes réglages (mesure officielle : 13,8)'],['i','Image','reconstitution : couleurs et étapes suivent le calcul, les formes sont dessinées au hasard']]};
+// Atomic number is the index + 1. No isotope mass is inferred from Z.
+const elementsRB = [
+'H hydrogène','He hélium','Li lithium','Be béryllium','B bore','C carbone','N azote','O oxygène','F fluor','Ne néon',
+'Na sodium','Mg magnésium','Al aluminium','Si silicium','P phosphore','S soufre','Cl chlore','Ar argon','K potassium','Ca calcium',
+'Sc scandium','Ti titane','V vanadium','Cr chrome','Mn manganèse','Fe fer','Co cobalt','Ni nickel','Cu cuivre','Zn zinc',
+'Ga gallium','Ge germanium','As arsenic','Se sélénium','Br brome','Kr krypton','Rb rubidium','Sr strontium','Y yttrium','Zr zirconium',
+'Nb niobium','Mo molybdène','Tc technétium','Ru ruthénium','Rh rhodium','Pd palladium','Ag argent','Cd cadmium','In indium','Sn étain',
+'Sb antimoine','Te tellure','I iode','Xe xénon','Cs césium','Ba baryum','La lanthane','Ce cérium','Pr praséodyme','Nd néodyme',
+'Pm prométhium','Sm samarium','Eu europium','Gd gadolinium','Tb terbium','Dy dysprosium','Ho holmium','Er erbium','Tm thulium','Yb ytterbium',
+'Lu lutécium','Hf hafnium','Ta tantale','W tungstène','Re rhénium','Os osmium','Ir iridium','Pt platine','Au or','Hg mercure',
+'Tl thallium','Pb plomb','Bi bismuth','Po polonium','At astate','Rn radon','Fr francium','Ra radium','Ac actinium','Th thorium',
+'Pa protactinium','U uranium','Np neptunium','Pu plutonium','Am américium','Cm curium','Bk berkélium','Cf californium','Es einsteinium','Fm fermium',
+'Md mendélévium','No nobélium','Lr lawrencium','Rf rutherfordium','Db dubnium','Sg seaborgium','Bh bohrium','Hs hassium','Mt meitnérium','Ds darmstadtium',
+'Rg roentgenium','Cn copernicium','Nh nihonium','Fl flérovium','Mc moscovium','Lv livermorium','Ts tennesse','Og oganesson'
+].map((row,i)=>{const [symbol,name]=row.split(' ');return {symbol,name,z:i+1}});
+const materialsRB=[
+ ['Eau et glace','H2O','Océans, comètes, satellites glacés'],
+ ['Glace carbonique','CO2','Calottes saisonnières de Mars'],
+ ['Méthane','CH4','Lacs et mers de Titan'],
+ ['Ammoniac','NH3','Nuages de Jupiter'],
+ ['Quartz','SiO2','Croûte continentale terrestre'],
+ ['Forstérite','Mg2SiO4','Olivine magnésienne des roches et météorites'],
+ ['Fayalite','Fe2SiO4','Olivine riche en fer'],
+ ['Hématite','Fe2O3','Oxyde de fer présent sur Mars'],
+ ['Halite','NaCl','Dépôts salins'],
+ ['Calcite','CaCO3','Roches calcaires'],
+ ['Diamant et graphite','C','Même élément, structures cristallines différentes'],
+ ['Corindon','Al2O3','Minéral des rubis et saphirs'],
+ ['Dihydrogène','H2','Nuages moléculaires'],
+ ['Monoxyde de carbone','CO','Traceur du gaz moléculaire'],
+ ['Dioxygène','O2','Atmosphère terrestre'],
+ ['Ozone','O3','Stratosphère terrestre']
+];
+const blackbodyRB=T=>{
+  if(!Number.isFinite(T)||T<=0)throw new RangeError('Température absolue positive requise');
+  return {peak:2897771.955/T, flux:5.670374419e-8*T**4};
+};
+const matterPanel=()=>`<label for="matterSearch">Élément, numéro ou matériau<input id="matterSearch" class="tx" type="search" placeholder="Fe, 26, quartz…"></label>
+<h3>Rayonnement thermique</h3>
+<label for="matterTemp">Corps noir idéal <output id="thermalT"></output></label>
+<input id="matterTemp" type="range" min="1" max="4.7" step=".001" value="3.761">
+<div class="bt"><button id="tempEarth">288 K</button><button id="tempSun">5 772 K</button><button id="tempHot">25 000 K</button></div>
+<p id="thermalData"></p><p class="mut">Le modèle dépend de la température. Il ignore les raies spectrales et l’émissivité propre à chaque matériau.</p>`;
+function bindMatter(){
+  const show=()=>{
+    const raw=$('matterSearch').value.trim(), q=norme(raw);
+    const matches=elementsRB.filter(e=>!q||String(e.z)===raw||norme(e.symbol)===q||norme(e.name).includes(q));
+    const exact=elementsRB.find(e=>norme(e.symbol)===q||String(e.z)===raw);
+    const materials=materialsRB.filter(([n,f,d])=>!q||norme(n+' '+d).includes(q)||norme(f)===q||
+      f.match(/[A-Z][a-z]?/g).some(s=>matches.some(e=>e.symbol===s&&(!exact||e===exact))));
+    $('biblio').innerHTML=`<p class="mut">${matches.length} / 118 éléments · ${materials.length} exemples de matière</p>
+    <div class="elementGrid">${matches.map(e=>`<button data-atomic="${e.z}" title="${e.z} protons · atome neutre de ${e.z} électrons"><small>Z ${e.z}</small><strong>${e.symbol}</strong>${e.name}</button>`).join('')}</div>`+
+      materials.map(([n,f,d])=>`<article><h3>${n}</h3><b>${f.replace(/\d/g,v=>'<sub>'+v+'</sub>')}</b><p>${d}</p></article>`).join('');
+    $('biblio').querySelectorAll('[data-atomic]').forEach(b=>b.onclick=()=>{
+      $('matterSearch').value=b.dataset.atomic;show();$('matterSearch').focus();$('matterSearch').select();
+    });
+    $('biblio').scrollTop=0;
+  };
+  const thermal=T=>{
+    const {peak,flux}=blackbodyRB(T);
+    $('thermalT').textContent=T.toLocaleString('fr-FR')+' K';
+    $('thermalData').textContent='Pic spectral en longueur d’onde à '+nf(peak,1)+' nm · '+(peak<380?'ultraviolet':peak>780?'infrarouge':'visible')+' · flux émis '+flux.toExponential(3)+' W/m²';
+  };
+  for(const [id,T] of [['tempEarth',288],['tempSun',5772],['tempHot',25000]])
+    $(id).onclick=()=>{$('matterTemp').value=Math.log10(T);thermal(T)};
+  $('matterTemp').oninput=e=>thermal(Math.round(10**e.target.value));
+  $('matterSearch').oninput=show;show();$('tempSun').click();
+}
 // ===== Vie et mort d'une étoile =====
 const MS=1.98847e30,RSOL=6.957e8,G_=6.6743e-11,c_=299792458,HB=1.054571817e-34,KB=1.380649e-23;
 const sort_=M=>M<.08?{k:5,n:'Naine brune',r:0,q:'Trop légère : l’hydrogène ne brûle jamais durablement.'}:M<8?{k:2,n:'Naine blanche',r:Math.min(1.35,.109*M+.394)*(M<.5?M/(.109*M+.394):1),q:'L’étoile perd ses couches externes. Il reste un cœur de la taille de la Terre.'}:M<20?{k:3,n:'Étoile à neutrons',r:1.4,q:'Le cœur s’effondre en une fraction de seconde, puis la supernova éclate.'}:M<130?{k:4,n:'Trou noir',r:Math.max(3,.3*M),q:'Aucune force connue n’arrête la chute du cœur.'}:{k:5,n:'Rien du tout',r:0,q:'Instabilité de paires : l’étoile entière explose. Prédit, pas encore confirmé.'};
@@ -518,7 +614,7 @@ const lieL=()=>{$('lx').value=expL();$('lp').querySelectorAll('button').forEach(
 // ===== Bibliothèque de théories =====
 const TH=[['Relativité générale','Einstein, 1915','c','La masse courbe l’espace et le temps. Vérifiée par les éclipses, les GPS, les ondes gravitationnelles.','G + Λg = (8πG/c⁴) T','Traversée'],['Relativité restreinte','Einstein, 1905','c','Le temps ralentit quand on va vite. C’est le seul voyage vers le futur démontré.','Δt′ = Δt √(1 − v²/c²)','Temps'],['Expansion et Big Bang','Friedmann, Lemaître, Hubble','c','L’Univers était chaud et dense il y a 13,8 milliards d’années.','H² = H₀² (Ωr/a⁴ + Ωm/a³ + ΩΛ)','Histoire'],['Mécanique quantique','Planck, Bohr, Schrödinger','c','Règle les atomes et la lumière. Jamais mise en défaut, mais pas encore unie à la gravité.','iħ ∂ψ/∂t = Hψ','Courbes'],['Trous noirs','Schwarzschild 1916, Kerr 1963','c','Observés par leurs étoiles, leurs fusions et deux images directes.','rs = 2GM/c²','Kerr'],['Ondes gravitationnelles','Einstein 1916, LIGO 2015','c','L’espace vibre quand deux trous noirs fusionnent.','h ≈ 4(GMc)^(5/3)(πf)^(2/3)/(c⁴D)','Fusion'],['Évolution des étoiles','Eddington, Bethe, Chandrasekhar','c','La masse de départ décide de la fin : naine blanche, étoile à neutrons ou trou noir.','Vie ≈ 10¹⁰ ans × M/L','Étoiles'],['Lentille gravitationnelle','Einstein 1936, vue en 1979','c','Une masse dévie la lumière et multiplie les images.','α = 4GM/(c²b)','Étoile'],['Effet Casimir','Casimir, 1948','c','Une énergie négative minuscule existe entre deux plaques. Bien trop faible pour un trou de ver.','ρ = −π²ħc/(720 d⁴)','Matière'],['Matière noire','Zwicky 1933, Rubin 1970','p','Environ 27 % de l’Univers. Ses effets sont mesurés, sa nature est inconnue.','Ωm ≈ 0,31','Histoire'],['Énergie noire','Supernovæ, 1998','p','Accélère l’expansion. Constante ou variable ? Les mesures de DESI (2024 et 2025) laissent un doute.','w = −1 ?','Histoire'],['Inflation cosmique','Guth, 1981','p','Explique l’uniformité du ciel. Aucune preuve directe.','a ∝ e^(Ht)','Histoire'],['Rayonnement de Hawking','Hawking, 1974','h','Un trou noir perdrait de l’énergie et s’évaporerait. Trop faible pour être observé.','T = ħc³/(8πGMkB)','Kerr'],['Pont d’Einstein-Rosen','Einstein et Rosen, 1935','h','Un trou de ver né des équations, mais il se referme trop vite pour être traversé.','','Trou noir'],['Trou de ver traversable','Ellis 1973, Morris et Thorne 1988','h','Permis par les équations si une matière exotique tient la gorge ouverte. Jamais observé.','ds² = −c²dt² + dl² + (l² + a²)dΩ²','Traversée'],['Coque mince','Visser, 1989','h','Concentre la matière exotique sur les bords du passage.','r(l) = a + |l|','Laboratoire'],['Machine à remonter le temps','Morris, Thorne, Yurtsever, 1988','h','Un trou de ver dont une bouche a voyagé relie deux dates. Jamais avant sa création.','Δ = T (1 − 1/γ)','Voyage temporel'],['Cohérence de Novikov','Novikov, années 1980','h','On ne peut pas changer le passé : seules les histoires sans contradiction existent.','','Paradoxe'],['Univers multiples de Deutsch','Deutsch, 1991','h','Le voyageur arriverait dans une autre branche. Aucune preuve.','ρ = Tr(U ρ⊗ρ U†)','Paradoxe'],['Protection chronologique','Hawking, 1992','h','Les lois de la physique empêcheraient toute machine à remonter le temps.','',''],['Courbes temporelles de Kerr','Carter, 1968','h','Près de l’anneau d’un trou noir en rotation, le temps se boucle. Région sans doute instable.','','Kerr'],['Univers de Gödel','Gödel, 1949','r','Un univers en rotation permettrait de remonter le temps. Le nôtre ne tourne pas de façon mesurable.','',''],['Cylindre de Tipler','Tipler, 1974','h','Un cylindre infini en rotation. Impossible à construire : il faut une longueur infinie.','',''],['Cordes cosmiques','Gott, 1991','h','Deux cordes qui se croisent boucleraient le temps. Aucune corde détectée.','δ = 8πGμ/c²',''],['ER = EPR','Maldacena et Susskind, 2013','h','Deux particules liées seraient reliées par un minuscule trou de ver, non traversable.','',''],['Trous de ver primordiaux','Hawking, Visser','h','Des passages microscopiques nés au Big Bang, agrandis par l’inflation. Formation probable ? Aucun indice.','l ≈ 10⁻³⁵ m','Stabilité'],['Propulsion d’Alcubierre','Alcubierre, 1994','h','Une bulle d’espace déformé irait plus vite que la lumière. Demande elle aussi une énergie négative.','','Laboratoire'],['Théorie des cordes','années 1970 à aujourd’hui','h','Les particules seraient des cordes vibrantes, dans 10 ou 11 dimensions. Aucun test.','',''],['Gravité quantique à boucles','Ashtekar, Rovelli, Smolin','h','L’espace serait fait de grains. Le Big Bang deviendrait un rebond.','','Histoire'],['Big Bounce, univers cyclique','Penrose, Steinhardt et d’autres','h','L’Univers renaîtrait après chaque fin. Aucun signal confirmé.','',''],['Grande déchirure','Caldwell, 2003','h','Si l’énergie noire se renforce, tout finit arraché.','w < −1','Histoire'],['Mort thermique','Kelvin, 1852 ; Adams et Laughlin, 1997','p','Le scénario le plus attendu : un Univers froid, sombre et vide.','','Histoire'],['Univers stationnaire','Hoyle, Bondi, Gold, 1948','r','Un Univers sans début. Écarté par le fond diffus découvert en 1965.','',''],['Éther','XIXe siècle','r','Un milieu qui porterait la lumière. Écarté par Michelson et Morley, puis par Einstein.','',''],['TSRP : résolution parallaxe','Projet, version 4.1','m','Cadre pour piloter un système sous contraintes : plusieurs modèles comparés, commande prudente, mémoire des erreurs, récupération. Sur une trésorerie fictive : coût réduit de 41 % face au même contrôleur sans mémoire, mais environ 1 % seulement face à la meilleure méthode classique.','x⁺ = f(x, u, a, w, θ), x ∈ K','Futurs'],['Mémoire d’erreurs défavorables (MED)','Projet TSRP','m','Retient les mauvaises surprises non compensées et élargit la marge de sécurité.','m⁺ = min(ρ m + [q − c]₊, m_max)','Futurs'],['TSRP-T : machine temporelle logicielle','Projet TSRP','m','Relire le passé, simuler les futurs, rejouer une décision. Elle agit sur un modèle, jamais sur le monde réel.','RÉTRO : x̂ₜ = E[xₜ | y₀…y_T]','Futurs'],['Porte temporelle','Projet TSRP','m','Calcule la dernière date où une décision suffit encore.','τ* = max{τ : P(Xₖ + g·1[k ≥ τ+L] ≥ s ∀k) ≥ C}','Futurs'],['Indice d’irrattrapabilité','Projet TSRP','m','Mesure ce qu’aucun retour en arrière n’aurait réparé avec la politique étudiée.','I(L) = 1 − P(rupture évitée en agissant L plus tôt)','Futurs'],['Extinctions par impact','Alvarez, 1980','c','Une couche d’iridium partout dans le monde a trahi l’astéroïde qui a mis fin aux dinosaures.','E = ½ m v²','Catastrophes'],['Ta théorie','Toi','h','Écris ta formule : le simulateur la dessine en 3D et calcule ce qu’elle exige.','r(l) = ?','Laboratoire']];
 const ST_={c:['Confirmée',''],p:['Testée en partie','i'],h:['Hypothèse','h'],r:['Écartée','h'],m:['Méthode créée ici','i']};let fth='',sth='';
-const biblio=()=>{const L=toutesTH().filter(t=>(!sth||t[2]==sth)&&norme(t.join(' ')).includes(norme(fth)));$('biblio').innerHTML=`<p class="mut">${L.length} théorie${L.length>1?'s':''}</p>`+L.map(t=>`<article><i class="t ${ST_[t[2]][1]}">${ST_[t[2]][0]}</i><h3>${ht(t[0])}</h3><p class="mut">${ht(t[1])}</p><p>${ht(t[3])}</p>${t[4]?`<p class="eq">${ht(t[4])}</p>`:''}${t[5]?`<button data-v="${t[5]}">Simuler : ${t[5]}</button>`:''}</article>`).join('');$('biblio').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>ouvre(TB.findIndex(t=>t.n==b.dataset.v)))};
+const biblio=()=>{const L=toutesTH().filter(t=>(!sth||t[2]==sth)&&norme(t.join(' ')).includes(norme(fth)));$('biblio').innerHTML=`<p class="mut">${L.length} théorie${L.length>1?'s':''}</p>`+L.map(t=>`<article><i class="t ${ST_[t[2]][1]}">${ST_[t[2]][0]}</i><h3>${ht(t[0])}</h3><p class="mut">${ht(t[1])}</p><p>${ht(t[3])}</p>${t[4]?`<p class="eq">${ht(t[4])}</p>`:''}${t[5]?`<button data-v="${t[5]}">Simuler : ${t[5]}</button>`:''}</article>`).join('');$('biblio').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>b.dataset.v=='Orbite solaire'?document.getElementById('orbitOpen').click():ouvre(TB.findIndex(t=>t.n==b.dataset.v)))};
 const plusT=()=>`<label for="tf">Chercher<input id="tf" class="tx" type="search" value="${ht(fth)}" placeholder="temps, Hawking, trou de ver…"></label><label for="tsx">Statut<select id="tsx"><option value="">Toutes</option>${Object.entries(ST_).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label>`;
 const lieT=()=>{$('tsx').value=sth;$('tf').oninput=()=>{fth=$('tf').value;biblio()};$('tsx').onchange=()=>{sth=$('tsx').value;biblio()};biblio()};
 const testsA=()=>{const T=[],q=(n,v,a,t,u='')=>T.push({n,v,a,t,u,ok:Math.abs(v-a)<=t});q('Kerr : dernière orbite stable sans rotation',kerr(0).i,6,1e-9,' GM/c²');q('Kerr : rendement à rotation 0,998',kerr(.998).e*100,32.1,.3,' %');const P_=ombreK(.02,1.5),w=Math.max(...P_.map(p=>p[0]))-Math.min(...P_.map(p=>p[0]));q('Kerr : largeur de l’ombre à faible rotation',w,2*Math.sqrt(27),.01,' GM/c²');const s={m1:S.m1,m2:S.m2};S.m1=35.6;S.m2=30.6;const f=fus();Object.assign(S,s);q('Fusion GW150914 : masse finale publiée',f.Mf,63.1,1,' Soleils');q('Fusion GW150914 : rotation finale publiée',f.sp,.69,.05);q('Hawking : évaporation d’un trou noir de 1 Soleil (10⁶⁷ ans)',haw(MS).t/ANs/1e67,2.1,.05);const N=Ciel.helio('Neptune',Ciel.jdDe(2011,7,12,12)),N0=Ciel.helio('Neptune',Ciel.jdDe(1846,9,24,0));q('Ciel : premier tour de Neptune depuis sa découverte (2011)',Ciel.ang(N,N0),0,1,'°');return T};
@@ -626,6 +722,14 @@ TH.push(...[
 ['Lumière fatiguée','Zwicky, 1929','r','La lumière perdrait son énergie en route, sans expansion. Contredite par l’étirement des supernovas.','','Histoire'],
 ['Calorique','Lavoisier, 1783','r','La chaleur serait un fluide. Remplacée par l’agitation des atomes.','',''],
 ['Neutrinos plus rapides que la lumière','Expérience OPERA, 2011','r','Une fibre optique mal branchée faussait la mesure.','','']]);
+
+TH.push(
+ ['Déplacement de Wien','Wien, 1893 · CODATA','c','Quand un corps noir chauffe, le maximum de sa luminance par longueur d’onde se déplace vers les courtes longueurs d’onde. Ce maximum dépend du choix de la variable spectrale.','λmax T ≈ 2,898 × 10⁻³ m K','Éléments'],
+ ['Flux de Stefan-Boltzmann','Stefan, 1879 et Boltzmann, 1884','c','Un corps noir deux fois plus chaud en kelvins émet seize fois plus de puissance par unité de surface. Une surface réelle a une émissivité qui dépend de la longueur d’onde.','F = σ T⁴','Éléments'],
+ ['Changement de repère galactique','Cinématique classique','c','À chaque instant, la position d’une planète dans les axes galactiques est la somme de la position du Soleil et du vecteur héliocentrique tourné dans ces axes. Les traînées changent avec le repère.','r = R☉ + Q rhelio','Orbite solaire'],
+ ['Rotation différentielle du disque','Modèle de courbe plate','p','À vitesse circulaire identique, les étoiles éloignées du centre mettent plus de temps à faire le tour. Le modèle simplifie le bulbe et ignore les oscillations verticales du Soleil.','Ω(R) = v / R','Orbite solaire'],
+ ['Assombrissement centre-bord','Transfert radiatif stellaire','p','Au bord du disque solaire, on voit en moyenne des couches moins chaudes. Le rendu utilise un profil approché indépendant de la couleur.','I(μ) / I(1) ≈ 0,35 + 0,65 μ⁰·⁶','Carte']
+);
 /*<OUVRIER*/// ===== TSRP-T : relire le passé d'un système, explorer ses futurs, trouver la dernière date pour agir =====
 const Fut=(()=>{
 // Filtre de Kalman (niveau, pente) puis lissage de Rauch-Tung-Striebel
@@ -694,6 +798,17 @@ OUT.sweep={d:'Experiment: vary one argument of another tool and record one outpu
 OUT.optimize={d:'Search parameters of another tool that minimise or maximise one output, with optional required field values. Learns from its previous trials.',p:{tool:P_('string','tool name'),arguments:{type:'object',description:'fixed arguments'},ranges:{type:'object',description:'{"k":[0,3]}'},output:P_('string','result field'),goal:P_('string','min or max'),require:{type:'object',description:'e.g. {"asymptotically_flat":true}'},trials:P_('number','10 to 150')},q:['tool','ranges','output'],f:a=>{const{t,b,o}=sous(a),K=Object.keys(a.ranges||{}),n=Math.round(nbr(a.trials,60,10,150,'trials')),g=alea(17),sg=a.goal=='max'?-1:1;if(!K.length||K.length>6)throw Error('1 à 6 paramètres');for(const k of K)if(!Array.isArray(a.ranges[k])||!(a.ranges[k][1]>a.ranges[k][0]))throw Error('intervalle invalide : '+k);let M=null,ok=0,er='';for(let i=0;i<n;i++){const loc=M&&i>n*.4,l=.35*(1-i/n)+.01,x={};for(const k of K){const[u,v]=a.ranges[k];x[k]=loc?Math.max(u,Math.min(v,M.x[k]+(g()-.5)*2*l*(v-u))):u+(v-u)*g()}let r;try{r=appelle(t,{...b,...x})}catch(e){er=e.message;continue}if(Object.entries(a.require||{}).some(([k,v])=>lit(r,k)!==v))continue;const y=+lit(r,o);if(!isFinite(y))continue;ok++;if(!M||sg*y<sg*M.y)M={x,y,r}}if(!M)throw Error('aucun essai valable'+(er?' : '+er:''));return{best_parameters:M.x,best_value:M.y,valid_trials:ok,trials:n,result:M.r}}};
 const schemas=()=>Object.entries(OUT).map(([n,t])=>({name:n,description:t.d,inputSchema:{type:'object',properties:t.p,required:t.q,additionalProperties:false}}));
 let THP=[];const toutesTH=()=>[...TH,...THP];
+
+OUT.solar_transit={
+  d:'Sun and eight planets in fixed Galactic axes. Origin at Sun on 2027-01-01. Coordinates and heliocentric radii in AU. Circular Galactic orbit, approximate JPL elements.',
+  p:{days:P_('number','Days from 2027-01-01, from -8000 to 8000')},q:[],
+  f:a=>transit(nbr(a.days,0,-8000,8000,'days'))
+};
+OUT.thermal_radiation={
+  d:'Ideal blackbody. Peak wavelength in nm and emitted flux in watts per square metre.',
+  p:{kelvin:P_('number','Absolute temperature in K, 1 to 1000000')},q:['kelvin'],
+  f:a=>{const b=blackbodyRB(nbr(a.kelvin,0,1,1e6,'kelvin'));return {peak_nm:b.peak,flux_W_m2:b.flux}}
+};
 // ===== Laboratoire du monde : orbites à N corps, climat, air, marées, champ magnétique, habitabilité =====
 // Époques : [nom, millions d'années, CO2 (ppm), forçage complémentaire (W/m²) calé sur les températures estimées, jour (h), O2 (%), texte]
 const EPO=[['Aujourd’hui',0,425,0,23.934,20.9,'Notre époque.'],['Âge de glace, il y a 20 000 ans',.02,190,-5,23.934,20.9,'Mammouths et chasseurs-cueilleurs. Température mondiale estimée : 5 à 6 °C sous l’actuelle.'],['Crétacé, il y a 67 millions d’années',67,700,9,23.5,22,'Tyrannosaure et tricératops. Pas de calotte polaire durable.'],['Jurassique, il y a 150 millions d’années',150,1500,4.5,23.1,20,'Diplodocus, stégosaure, allosaure. Forêts de conifères et fougères, pas encore d’herbe.'],['Trias, il y a 210 millions d’années',210,2000,6,22.7,18,'Premiers dinosaures : platéosaure et cœlophysis.'],['Carbonifère, il y a 310 millions d’années',310,350,8,22.2,30,'Forêts de fougères et de prêles géantes, air très riche en oxygène, mille-pattes de 2 m.'],['Terre sans vie visible, il y a 3 milliards d’années',3000,1e5,12,16,0,'Roche nue, volcans, air sans oxygène. La vie est microscopique.'],['Dans un milliard d’années',-1000,180,0,25,15,'Le Soleil brille 10 % plus fort. Les océans commencent à s’évaporer.']];
@@ -778,7 +893,7 @@ const PEUP=[{humain:14,cerf:10,mouton:10,vache:5,lapin:14,loup:3,oiseau:14},{hum
 const FLORE=[{n:150,t:['feuillu','sapin'],herbe:1},{n:34,t:['sapin'],herbe:.55},{n:170,t:['conifère','feuillu','fougère'],herbe:.8,foug:1},{n:190,t:['conifère','fougère'],herbe:.7,foug:1},{n:130,t:['conifère','fougère'],herbe:.55,foug:1},{n:260,t:['lépidodendron','fougère'],herbe:.9,foug:1},{n:0,t:[],herbe:0},{n:0,t:[],herbe:0}];
 const PRN=['Léa','Noé','Inès','Adam','Zoé','Malik','Jade','Hugo','Lina','Yanis','Rose','Samir','Alba','Théo','Nora','Elio','Sofia','Marius','Aya','Jules','Mila','Idris','Anna','Paul','Lou','Kenji'];
 const TAIV=320,GRV=128,CEL=40,AN_V=12;// largeur en m, mailles du sol, cases d'herbe, jours par année
-const Vie=(()=>{const h2=(a,b)=>{let t=Math.imul(a*374761393+b*668265263^0x5bd1e995,1274126177);t^=t>>>15;return((Math.imul(t,2246822519)>>>0)/4294967296)},br=(x_,z)=>{const i=Math.floor(x_),j=Math.floor(z),f=x_-i,g=z-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return(h2(i,j)*(1-u)+h2(i+1,j)*u)*(1-v)+(h2(i,j+1)*(1-u)+h2(i+1,j+1)*u)*v};
+const createValley=()=>{const h2=(a,b)=>{let t=Math.imul(a*374761393+b*668265263^0x5bd1e995,1274126177);t^=t>>>15;return((Math.imul(t,2246822519)>>>0)/4294967296)},br=(x_,z)=>{const i=Math.floor(x_),j=Math.floor(z),f=x_-i,g=z-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return(h2(i,j)*(1-u)+h2(i+1,j)*u)*(1-v)+(h2(i,j+1)*(1-u)+h2(i+1,j+1)*u)*v};
  const brut=(x_,z)=>{let h=0,a=1,f=.013;for(let i=0;i<5;i++){h+=a*(br(x_*f+31.7*i,z*f-17.3*i)-.5);a*=.48;f*=2.07}const r=Math.hypot(x_,z),bord=Math.max(0,(r-95)/65);h=h*9+4.2+bord*bord*13;const lac=Math.hypot((x_+38)/1.25,z-22)/44;h-=Math.max(0,1-lac*lac)*9.5;const rx=22*Math.sin(z*.024)+8*Math.sin(z*.061)-30,d=Math.abs(x_-rx);if(z<30)h-=Math.exp(-d*d/46)*(h+1.3)*.94;return h};
  const H=new Float32Array((GRV+1)**2);for(let j=0;j<=GRV;j++)for(let i=0;i<=GRV;i++)H[j*(GRV+1)+i]=brut((i/GRV-.5)*TAIV,(j/GRV-.5)*TAIV);
  const sol=(x_,z)=>{const u=Math.max(0,Math.min(GRV-.001,(x_/TAIV+.5)*GRV)),v=Math.max(0,Math.min(GRV-.001,(z/TAIV+.5)*GRV)),i=u|0,j=v|0,f=u-i,g=v-j,n=GRV+1,a=j*n+i;return(H[a]*(1-f)+H[a+1]*f)*(1-g)+(H[a+n]*(1-f)+H[a+n+1]*f)*g};
@@ -839,10 +954,10 @@ const Vie=(()=>{const h2=(a,b)=>{let t=Math.imul(a*374761393+b*668265263^0x5bd1e
   W.E=E;W.ss=s;return E};
  const impactV=()=>{W.flash=6;W.poud=1;S.hv=1;note('Un astéroïde de 10 km frappe la Terre. Ciel noir pour des années.');for(const a of W.A)if(r()<.3)a.sante-=.5+r()*.3;for(const t of W.arbres)if(r()<.1)t.f=.01};
  const reste=()=>{const o={};for(const a of W.A)if(!a.mort)o[a.e]=(o[a.e]||0)+1;return o};
- return{W,H,sol,pas,debut,impact:impactV,reste,RIV,env,cel,br}})();
+ return{W,H,sol,pas,debut,impact:impactV,reste,RIV,env,cel,br}};const Vie=createValley();
 const ETV={flane:'se promène',broute:'mange des plantes',boire:'boit',dort:'dort',fuite:'fuit',chasse:'chasse',mange:'mange sa proie',cueille:'cueille des fruits',pêche:'pêche',coupe:'coupe du bois',porte:'rapporte du bois',bâtit:'construit une cabane',parle:'discute',feu:'se réchauffe près du feu',abri:'s’abrite',observe:'regarde le ciel',vole:'vole',posé:'se repose au sol','cloué au sol':'ne peut plus voler',mort:'mort'};
-const essaiVie=(o,sec)=>{const g={};for(const k in S)g[k]=S[k];try{for(const k in REEL)S[k]=REEL[k];S.la_=45;Object.assign(S,o);Vie.debut(S.ep);const a=Vie.reste();for(let t=0;t<sec;t+=2)Vie.pas(2);const E=Vie.W.E;return{a,b:Vie.reste(),T:E.Ta,J:Vie.W.J.map(x_=>x_[1]),herbe:Vie.W.herbe.reduce((p,q)=>p+q,0)/CEL/CEL,cause:{...Vie.W.cause},ok:Vie.W.A.every(q=>isFinite(q.x+q.z+q.y+q.sante))}}finally{Object.assign(S,g);Vie.W.ep=-1}};
+const essaiVie=(o,sec)=>{const Vie=createValley(),g={};for(const k in S)g[k]=S[k];try{for(const k in REEL)S[k]=REEL[k];S.la_=45;Object.assign(S,o);Vie.debut(S.ep);const a=Vie.reste();for(let t=0;t<sec;t+=2)Vie.pas(2);const E=Vie.W.E;return{a,b:Vie.reste(),T:E.Ta,J:Vie.W.J.map(x_=>x_[1]),herbe:Vie.W.herbe.reduce((p,q)=>p+q,0)/CEL/CEL,cause:{...Vie.W.cause},ok:Vie.W.A.every(q=>isFinite(q.x+q.z+q.y+q.sante))}}finally{Object.assign(S,g);Vie.W.ep=-1}};
 OUT.life_experiment={d:'Small valley with plants, animals and people who follow simple rules. Apply the same world settings and read what survives. Illustration, not a prediction.',p:{...PROPM,latitude:P_('number','degrees'),minutes:P_('number','simulated minutes, 1 to 40; one day lasts 4 minutes')},q:[],f:a=>{const o=reglages(a);o.la_=nbr(a.latitude,45,-85,85,'latitude');const q=essaiVie(o,60*nbr(a.minutes,8,1,40,'minutes')),n=p=>Object.fromEntries(Object.entries(p).map(([k,v])=>[ESP[k].n,v]));return{before:n(q.a),after:n(q.b),air_C:q.T,vegetation:q.herbe,causes_of_death:q.cause,events:q.J,status:'illustration'}}};
 const testsVie=()=>{const q=(n,v,a,t,u='')=>({n,v,a,t,u,ok:Math.abs(v-a)<=t}),s=o=>Object.values(o).reduce((a,b)=>a+b,0),A=essaiVie({},240),B=essaiVie({gG:3.2,ep:2,co:Math.log10(700)},120),C_=essaiVie({lS:.35},200);return[q('Vie : aucun calcul invalide en 4 minutes',A.ok?1:0,1,0),q('Vie : part des êtres vivants qui restent, monde réel',s(A.b)/s(A.a),1,.4),q('Vie : à 3,2 fois la gravité, aucun tyrannosaure ne tient debout',B.b.trex||0,0,0),q('Vie : avec un Soleil réduit à 35 %, aucun lapin ne survit',C_.b.lapin||0,0,0)]};
 
-export{appelle as call,schemas as tools};
+export{appelle as call,schemas as tools,transit,blackbodyRB,elementsRB,materialsRB};

@@ -102,3 +102,11 @@ TH.push(...[
 ['Lumière fatiguée','Zwicky, 1929','r','La lumière perdrait son énergie en route, sans expansion. Contredite par l’étirement des supernovas.','','Histoire'],
 ['Calorique','Lavoisier, 1783','r','La chaleur serait un fluide. Remplacée par l’agitation des atomes.','',''],
 ['Neutrinos plus rapides que la lumière','Expérience OPERA, 2011','r','Une fibre optique mal branchée faussait la mesure.','','']]);
+
+TH.push(
+ ['Déplacement de Wien','Wien, 1893 · CODATA','c','Quand un corps noir chauffe, le maximum de sa luminance par longueur d’onde se déplace vers les courtes longueurs d’onde. Ce maximum dépend du choix de la variable spectrale.','λmax T ≈ 2,898 × 10⁻³ m K','Éléments'],
+ ['Flux de Stefan-Boltzmann','Stefan, 1879 et Boltzmann, 1884','c','Un corps noir deux fois plus chaud en kelvins émet seize fois plus de puissance par unité de surface. Une surface réelle a une émissivité qui dépend de la longueur d’onde.','F = σ T⁴','Éléments'],
+ ['Changement de repère galactique','Cinématique classique','c','À chaque instant, la position d’une planète dans les axes galactiques est la somme de la position du Soleil et du vecteur héliocentrique tourné dans ces axes. Les traînées changent avec le repère.','r = R☉ + Q rhelio','Orbite solaire'],
+ ['Rotation différentielle du disque','Modèle de courbe plate','p','À vitesse circulaire identique, les étoiles éloignées du centre mettent plus de temps à faire le tour. Le modèle simplifie le bulbe et ignore les oscillations verticales du Soleil.','Ω(R) = v / R','Orbite solaire'],
+ ['Assombrissement centre-bord','Transfert radiatif stellaire','p','Au bord du disque solaire, on voit en moyenne des couches moins chaudes. Le rendu utilise un profil approché indépendant de la couleur.','I(μ) / I(1) ≈ 0,35 + 0,65 μ⁰·⁶','Carte']
+);

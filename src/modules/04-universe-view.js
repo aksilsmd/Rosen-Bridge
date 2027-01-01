@@ -67,13 +67,18 @@ if(cov>0.&&avant){float h=sqrt(max(0.,1.-p2*p2));vec3 q=pe-h*v,n=normalize(q*f),
 if(ty==1){vec3 K=Cl*mix(vec3(1.5,1.26,.98),vec3(1.),smoothstep(12.,300.,D));float mu=mv,g=dot(tx_==1?al:vec3(.5),vec3(.33));float gr=br(q*90.+tps*.02)*.5+br(q*260.-tps*.03)*.5;c=K*(.35+.65*pow(mu,.6))*(tx_==1?.3+g*1.5:.8+.4*gr)*mix(.95,3.4,smoothstep(12.,300.,D));}
 else if(ty==2){vec3 A=lu(tA,u+vec2(0.),e/mv,-.2);float eau=smoothstep(.4,.6,A.b),nu=smoothstep(.06,.85,A.g),la=abs(asin(clamp(q.z,-1.,1.)));al=lu(tJ,u,e/mv,-.3);al=mix(al*1.05,vec3(.008,.028,.07)+al*.12,eau*(1.-smoothstep(.35,.6,al.r)));
 float glc=smoothstep(Cl.x-.06,Cl.x+.06,la+(br(q*9.)-.5)*.18);al=mix(al,vec3(.82,.86,.9),glc*.93*step(Cl.x,1.6));nu*=1.-.6*glc;if(Cl.y>0.){al=mix(al,mix(vec3(.55,.36,.2),vec3(.5,.2,.08),Cl.y),Cl.y);eau*=1.-Cl.y;nu=mix(nu,min(1.,nu*.4),Cl.y);}
+// Cloud microstructure and warm grazing light. Decorative sub-grid noise.
+float fine=br(q*155.)-.5;
+nu=clamp(nu+fine*nu*(1.-nu)*.96,0.,1.);
 float j=smoothstep(-.03,.08,m0)*es;vec3 hv=normalize(Su-v0);c=al*max(0.,m0)*es*1.25;c+=eau*(1.-nu)*(1.-glc)*(pow(max(0.,dot(n,hv)),500.)*.35+pow(max(0.,dot(n,hv)),60.)*.06)*j;c=mix(c,vec3(.95)*max(0.,m0+.03)*es,nu*.92);float ni=1.-smoothstep(-.18,0.,m0);c+=pow(A.r,1.5)*vec3(1.,.68,.34)*1.7*ni*(1.-.7*nu)*Cl.z;
+c+=vec3(.29,.089,.024)*exp(-abs(m0)*19.)*(.25+.75*nu)*es*Ha;
 c+=At*(pow(1.-mv,2.2)*.75+.035)*smoothstep(-.14,.3,m0)*es*Ha;
-if(Ha>0.){float ph=asin(clamp(dot(q,vec3(.0,.15,.9887)),-1.,1.));float au=exp(-pow((abs(ph)-Oc[3].x)/.06,2.))*(.4+.6*br(vec3(q.xy*14.,tps*.3)))*smoothstep(.1,-.15,m0)*Oc[3].y;c+=au*vec3(.1,.95,.35)*.7;}}
-else{if(tx_==0&&ty!=3)al*=.82+.36*br(q*7.)*br(q*23.+3.);float l=ty==0?2.*max(0.,m0)/(max(0.,m0)+mv+.02)*.9:pow(max(0.,m0),.85)*pow(mv,.16)*.88;if(ty==4){float k=-p.z/Su.z;if(k>0.){vec3 w_;l*=1.-.88*anA(length((p+k*Su).xy),e,w_);}al=lu(tR,u,e/mv,0.);}c=al*l*es+al*te*max(0.,m0)*vec3(.16,.04,.012);c+=al*.0025;c+=At*pow(1.-mv,2.5)*.6*smoothstep(-.15,.3,m0)*es*Ha;}
+if(Ha>0.){float ph=asin(clamp(dot(q,vec3(.0,.15,.9887)),-1.,1.));float au=exp(-pow((abs(ph)-Oc[3].x)/.06,2.))*(.4+.6*br(vec3(q.xy*14.,tps*.3)))*(1.-smoothstep(-.15,.1,m0))*Oc[3].y;c+=au*vec3(.1,.95,.35)*.7;}}
+else{if(ty==3&&D>70.)al*=1.+.055*(br(vec3(q.xy*9.,q.z*190.))-.5);
+if(tx_==0&&ty!=3)al*=.82+.36*br(q*7.)*br(q*23.+3.);float l=ty==0?2.*max(0.,m0)/(max(0.,m0)+mv+.02)*.9:pow(max(0.,m0),.85)*pow(mv,.16)*.88;if(ty==4){float k=abs(Su.z)>.000001?-p.z/Su.z:-1.;if(k>0.){vec3 w_;l*=1.-.88*anA(length((p+k*Su).xy),e,w_);}al=lu(tR,u,e/mv,0.);}c=al*l*es+al*te*max(0.,m0)*vec3(.16,.04,.012);c+=al*.0025;c+=At*pow(1.-mv,2.5)*.6*smoothstep(-.15,.3,m0)*es*Ha;}
 a=cov;c*=cov;}
 if(Ha>0.&&avant&&p2>1.-w&&ty!=1){float al_=p2-1.,m0=dot(normalize(pe*f),Su),H=.012;float g=exp(-max(0.,al_)/H)*smoothstep(-.3,.25,m0)*Ha*(1.-cov);c+=At*g*.85;a=max(a,min(1.,g*.35));}
-if(ty==1&&p2>1.&&avant)c+=Cl*mix(.45,1.,smoothstep(12.,300.,D))*(.5*exp(-(p2-1.)*9.)+.16/(1.+pow((p2-1.)*3.,2.)))*(1.-cov)*smoothstep(3.,1.6,p2);
+if(ty==1&&p2>1.&&avant)c+=Cl*mix(.45,1.,smoothstep(12.,300.,D))*(.5*exp(-(p2-1.)*9.)+.16/(1.+pow((p2-1.)*3.,2.)))*(1.-cov)*(1.-smoothstep(1.6,3.,p2));
 if(ty==4){vec3 o3=-(B*Ce);float t=-o3.z/v0.z;if(t>0.&&t<tp){vec3 p=o3+t*v0,k;float an=anA(length(p.xy),px*t/max(.05,abs(v0.z)),k);if(an>0.){vec3 pf=p*f,sf=Su*f;float B3=dot(pf,sf),A3=dot(sf,sf),D3=B3*B3-A3*(dot(pf,pf)-1.),om=D3>0.&&B3<0.?1.-smoothstep(0.,.02,D3):1.;bool me=o3.z*Su.z>0.;float l=me?1.1:.55*(1.-an)+.1;vec3 r=k*k*2.1*l*om;c=mix(c,r,an);a=mix(a,1.,an);}}}
 if(ty==5&&avant){float s=p2/2.6;a=1.-smoothstep(.97,1.,s);c=vec3(1.,.75,.45)*exp(-pow((s-1.06)/.05,2.))*1.3+vec3(1.,.5,.2)*.25*exp(-max(0.,s-1.)*3.)*(1.-a);}
 o=vec4(c,a);}`;

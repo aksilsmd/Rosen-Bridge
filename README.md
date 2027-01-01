@@ -1,14 +1,14 @@
 <h1 align="center">Rosen Bridge</h1>
 <p align="center"><b>Fly through a wormhole, rewind the Universe, test your own equations.</b><br>
 An open-source 3D laboratory for spacetime, running in your browser with real astronomical data.</p>
-<p align="center"><b>Live simulation: link in the “About” box of this page</b> ·
-<a href="../../raw/main/index.html">Download the single file</a> ·
+<p align="center"><a href="https://github.com/aksilsmd/Rosen-Bridge/archive/refs/heads/main.zip">Full source (ZIP)</a> ·
+<a href="https://github.com/aksilsmd/Rosen-Bridge/raw/refs/heads/main/index.html">Download the single file</a> ·
 <a href="README.fr.md">Lire en français</a></p>
 
 ![Earth, a wormhole and Saturn seen through its throat](docs/images/wormhole.jpg)
 
 > **What is real, what is not.** No wormhole has ever been observed, and no known method leads to the past.
-> This project computes what the equations say *if* one existed. Every result carries a label: **calculated**, **illustration** or **hypothesis**.
+> This project computes what the equations say *if* one existed. The app distinguishes three categories: **calculated**, **illustration** or **hypothesis**.
 
 ## What you can do
 
@@ -18,14 +18,16 @@ An open-source 3D laboratory for spacetime, running in your browser with real as
 | Step out 20 years earlier and compare the real sky of both dates | Play cosmic history from the Big Bang to 10¹⁰⁰ years, or move by year, century or billion years | Plot formulas and solve equations of motion |
 | Test the paradox: a ball that hits its younger self | Change gravity, orbits, the Sun, the Moon or the air, and watch planets, climate, animals and people react, today or among dinosaurs | Let an AI run experiments and write the report |
 
-**New in 1.2:** the living Universe with a clock, the world laboratory, and life on the ground with autonomous animals and people. See [CHANGELOG](CHANGELOG.md).
+**Version 1.3** · Trace the Sun and eight planets in Galactic coordinates. Switch frames, download positions as CSV, explore the valley and search the element atlas. [Illustrated guide in French](docs/EXPLORATION.md) · [Design prototypes to open after unzipping](docs/studio.html) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 Hover over any object for its details. The interface is in French for now: [translating it](ROADMAP.md) is the best first contribution.
 
 | | |
 |---|---|
-| ![The solar system in motion](docs/images/solar-system.jpg) | ![Earth and its satellites](docs/images/earth.jpg) |
-| ![A village and its inhabitants](docs/images/village.jpg) | ![Triceratops herd](docs/images/dinosaurs.jpg) |
+| ![Galactic motion · Orbite solaire](docs/images/transit.jpg) | ![Milky Way · Voie lactée](docs/images/disk.jpg) |
+| ![Terrain](docs/images/vista.jpg) | ![Elements · Éléments](docs/images/atlas.jpg) |
+| ![The solar system in motion](docs/images/solar-system.jpg) | ![Earth and its satellites](docs/images/globe.jpg) |
+| ![Village residents](docs/images/valley.jpg) | ![Triceratops herd](docs/images/dinosaurs.jpg) |
 | ![Black hole with gas disc](docs/images/black-hole.jpg) | ![Real galaxies](docs/images/galaxies.jpg) |
 | ![Aberration and Doppler at half the speed of light](docs/images/speed.jpg) | ![Death of a massive star](docs/images/star-death.jpg) |
 | ![Asteroid impact map](docs/images/impact.jpg) | ![Cosmic history](docs/images/history.jpg) |
@@ -38,7 +40,7 @@ Hover over any object for its details. The interface is in French for now: [tran
 **Get the code.**
 
 ```bash
-git clone ADDRESS     # green “Code” button of this page
+git clone https://github.com/aksilsmd/Rosen-Bridge.git
 cd Rosen-Bridge
 python3 build.py                      # rebuilds index.html and ai/engine.mjs
 node --test tests/engine.test.mjs     # scientific checks, security checks, AI server
@@ -46,7 +48,7 @@ node --test tests/engine.test.mjs     # scientific checks, security checks, AI s
 
 Needs Python 3.8+ and Node 18+. No package to install.
 
-**Connect an AI.** The engine is an [MCP](https://modelcontextprotocol.io) server with 17 tools. Any compatible assistant can drive it, and the page also talks to a local model (Ollama, LM Studio).
+**Connect an AI.** The engine is an [MCP](https://modelcontextprotocol.io) server with 19 tools. Any compatible assistant can drive it, and the page also talks to a local model (Ollama, LM Studio).
 
 ```json
 { "mcpServers": { "rosen-bridge": { "command": "node", "args": ["/path/to/Rosen-Bridge/ai/mcp-server.mjs"] } } }
@@ -84,7 +86,7 @@ Method, limits and known weak points: [Validation](docs/VALIDATION.md).
 
 ## Theories and algorithms
 
-- [Theory library](docs/THEORIES.md): 134 entries, from confirmed physics to rejected ideas, each with its evidence status.
+- [Theory library](docs/THEORIES.md): 139 entries, from confirmed physics to rejected ideas, each with its evidence status.
 - [TSRP and TSRP-T](docs/TSRP.md): this project's own framework for management and forecasting. It rereads the past of a system, simulates 2,000 futures and computes the **last date when a decision still works**. Includes the equations, the Python test bench and the negative results.
 
 ## Contribute

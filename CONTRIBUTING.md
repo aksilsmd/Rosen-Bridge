@@ -27,3 +27,13 @@
 **Règles de code.** Aucune dépendance à l’exécution, aucun appel réseau, aucun traçage. Le texte saisi est analysé ou échappé, jamais exécuté.
 
 **Tu ne codes pas ?** Idées, corrections, traductions, leçons et signalements aident tout autant.
+
+## Visual and scientific review · Revue visuelle et scientifique
+
+- [Pick a module / Choisir un module](docs/EXPLORATION.md#05--reproduire-et-contribuer)
+- [Run the optional browser checks / Tests facultatifs du navigateur](docs/VALIDATION.md#version-13--reproduction)
+- [Report an issue / Signaler un problème](https://github.com/aksilsmd/Rosen-Bridge/issues/new)
+
+Include the commit, OS, browser, GPU, viewport, selected epoch, steps, expected and actual behavior. For graphical changes, compare a wide view and a close-up at the same time and camera position.
+
+Précise le commit, le système, le navigateur, le GPU, la taille de fenêtre, l’époque, les étapes, le résultat attendu et le résultat obtenu. Pour le rendu, compare un plan large et un plan rapproché à heure et caméra identiques.

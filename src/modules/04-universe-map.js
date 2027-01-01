@@ -7,7 +7,7 @@ const survol=(X,Y)=>{const t=TB[tab];let m=null,d0=1e9;for(const z of HS){const 
 // ===== Passe de rendu commune =====
 const passe=(force,max,dess)=>{if(motGL||perdu)return;const q=HDL||Math.min(devicePixelRatio||1,2)*ech,w=Math.max(2,Math.round(cg.clientWidth*q)),h=Math.max(2,Math.round(cg.clientHeight*q));if(!fb[0]||fb[0].w!=w||fb[0].h!=h){for(const f of fb){gl.deleteTexture(f.t);gl.deleteFramebuffer(f.f)}fb=[cible(w,h)];cg.width=w;cg.height=h;nb=0}if(sale)nb=0;if(!hdr)max=1;if(nb>=max&&!force)return;const k=nb>=max?max:nb;
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb[0].f);gl.viewport(0,0,w,h);if(!k||k==max){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}const j=k==max?0:k;gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);dess(w,h,j);gl.disable(gl.BLEND);const n=j+1;nb=n>=max?MAXI:n;
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(pt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fb[0].t);gl.uniform2f(Ut.R,w,h);gl.uniform1f(Ut.N,n);gl.uniform1i(Ut.T,0);gl.drawArrays(gl.TRIANGLES,0,3);sale=false};
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(pt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fb[0].t);gl.uniform2f(Ut.R,w,h);gl.uniform1f(Ut.N,n);gl.uniform1i(Ut.T,0);gl.uniform1f(Ut.EX,2**S.ex);gl.uniform1f(Ut.BL,S.bl);gl.drawArrays(gl.TRIANGLES,0,3);sale=false};
 const rend=f=>{const t=TB[tab];t.vue?t.vue(f):trace(t.d3==2,f)};
 // ===== Carte de l'Univers : 5 catalogues réels + illustrations signalées =====
 const LY=9.4607e15,UA_=1.495978707e11,MP=3.0857e22;

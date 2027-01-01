@@ -11,7 +11,7 @@ const HELP = 'Scientific engine for wormholes, black holes, cosmology, impacts a
 const handle = ({ id, method, params = {} }) => {
   if (method === 'initialize') return send({ id, result: {
     protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
-    capabilities: { tools: {} }, serverInfo: { name: 'rosen-bridge', version: '1.1.0' }, instructions: HELP } });
+    capabilities: { tools: {} }, serverInfo: { name: 'rosen-bridge', version: '1.3.0' }, instructions: HELP } });
   if (method === 'ping') return send({ id, result: {} });
   if (method === 'tools/list') return send({ id, result: { tools: tools() } });
   if (method === 'tools/call') {

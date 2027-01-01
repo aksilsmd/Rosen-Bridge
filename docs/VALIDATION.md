@@ -2,8 +2,8 @@
 
 ## How numbers are checked · Comment les nombres sont vérifiés
 
-Each check compares the engine with an exact solution or a published measurement. Run them with **Vérifier** in the app (100 checks with a graphics card) or `node ai/cli.mjs self_test` (53 checks).
-*Chaque contrôle compare le moteur à une solution exacte ou à une mesure publiée.*
+Checks cover reference values, model invariants and software behavior. Run them with **Vérifier** in the app (100 checks with a graphics card) or `node ai/cli.mjs self_test` (79 checks).
+*Les contrôles portent sur les valeurs de référence, les invariants et le comportement du logiciel.*
 
 | Domain | Examples |
 |---|---|
@@ -53,3 +53,24 @@ We list them because they show what the checks are for.
 - Ordinary matter subtracted from exotic matter, which produced a negative total.
 - Kerr integration in `r` amplified rounding errors (shadow 24% too wide); rewritten in `1/r`.
 - Forecast fan too narrow, because the model ignored its own uncertainty.
+
+## Version 1.3 · Reproduction
+
+Run these commands from the repository root.
+
+```bash
+python3 build.py --check
+node --test tests/engine.test.mjs
+```
+
+The 15 Node tests include the 79 built-in engine checks. The browser has 100 built-in checks with full WebGL support. These counts overlap. A pass establishes agreement within the specified tolerances. It does not validate every physical hypothesis.
+
+For the optional browser test, use a Python environment with Playwright and Chromium installed. Set CHROMIUM to the browser executable path if needed.
+
+```bash
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 tests/browser.py
+```
+
+The browser test opens the ground view directly, checks that verification preserves the active population, filters the catalogue, downloads coordinates and opens the design gallery. Also inspect the [reference captures](EXPLORATION.md) for visual defects. Firefox, Safari, physical phones and discrete graphics cards remain to be tested.

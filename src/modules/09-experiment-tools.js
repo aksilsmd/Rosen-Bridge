@@ -22,3 +22,14 @@ OUT.sweep={d:'Experiment: vary one argument of another tool and record one outpu
 OUT.optimize={d:'Search parameters of another tool that minimise or maximise one output, with optional required field values. Learns from its previous trials.',p:{tool:P_('string','tool name'),arguments:{type:'object',description:'fixed arguments'},ranges:{type:'object',description:'{"k":[0,3]}'},output:P_('string','result field'),goal:P_('string','min or max'),require:{type:'object',description:'e.g. {"asymptotically_flat":true}'},trials:P_('number','10 to 150')},q:['tool','ranges','output'],f:a=>{const{t,b,o}=sous(a),K=Object.keys(a.ranges||{}),n=Math.round(nbr(a.trials,60,10,150,'trials')),g=alea(17),sg=a.goal=='max'?-1:1;if(!K.length||K.length>6)throw Error('1 à 6 paramètres');for(const k of K)if(!Array.isArray(a.ranges[k])||!(a.ranges[k][1]>a.ranges[k][0]))throw Error('intervalle invalide : '+k);let M=null,ok=0,er='';for(let i=0;i<n;i++){const loc=M&&i>n*.4,l=.35*(1-i/n)+.01,x={};for(const k of K){const[u,v]=a.ranges[k];x[k]=loc?Math.max(u,Math.min(v,M.x[k]+(g()-.5)*2*l*(v-u))):u+(v-u)*g()}let r;try{r=appelle(t,{...b,...x})}catch(e){er=e.message;continue}if(Object.entries(a.require||{}).some(([k,v])=>lit(r,k)!==v))continue;const y=+lit(r,o);if(!isFinite(y))continue;ok++;if(!M||sg*y<sg*M.y)M={x,y,r}}if(!M)throw Error('aucun essai valable'+(er?' : '+er:''));return{best_parameters:M.x,best_value:M.y,valid_trials:ok,trials:n,result:M.r}}};
 const schemas=()=>Object.entries(OUT).map(([n,t])=>({name:n,description:t.d,inputSchema:{type:'object',properties:t.p,required:t.q,additionalProperties:false}}));
 let THP=[];const toutesTH=()=>[...TH,...THP];
+
+OUT.solar_transit={
+  d:'Sun and eight planets in fixed Galactic axes. Origin at Sun on 2027-01-01. Coordinates and heliocentric radii in AU. Circular Galactic orbit, approximate JPL elements.',
+  p:{days:P_('number','Days from 2027-01-01, from -8000 to 8000')},q:[],
+  f:a=>transit(nbr(a.days,0,-8000,8000,'days'))
+};
+OUT.thermal_radiation={
+  d:'Ideal blackbody. Peak wavelength in nm and emitted flux in watts per square metre.',
+  p:{kelvin:P_('number','Absolute temperature in K, 1 to 1000000')},q:['kelvin'],
+  f:a=>{const b=blackbodyRB(nbr(a.kelvin,0,1,1e6,'kelvin'));return {peak_nm:b.peak,flux_W_m2:b.flux}}
+};

@@ -1,5 +1,13 @@
 # Changelog · Journal des versions
 
+## 1.3.0 · Orbites et matière
+
+- Linked Galactic and heliocentric trajectory views, a separate Galactic clock, keyboard controls and CSV export.
+- Earth twilight, solar halo, improved ring edge cases, wind-driven grass and leaves, near-field human meshes, cabins, tree and portrait cameras.
+- Searchable catalogue of 118 elements and 16 examples, blackbody calculations, five additional theory cards. Two new MCP experiments.
+- Fixed black direct-entry WebGL views, invalid fractional epoch links and verification changing the active population. New browser regression checks.
+- [Guide et captures](docs/EXPLORATION.md) · [Maquettes](docs/studio.html)
+
 ## 1.2.0
 
 **The living universe.** The map now moves with real orbits: planets, 461 moons, 22,087 asteroids, 3,749 comets, 17,018 satellites, 37,586 stars with proper motions, exoplanet systems, pulsars, clusters, quasars. Clock from real time to 100 million years per second, backwards too. 18 layers to show or hide. Textured globes, rings, eclipses, free flight, tracking, probabilities at the chosen date.

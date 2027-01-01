@@ -198,3 +198,15 @@ French text only for now; English translations are welcome. · Textes en frança
 | **Tired light** · Lumière fatiguée<br>Zwicky, 1929 | La lumière perdrait son énergie en route, sans expansion. Contredite par l’étirement des supernovas. |  |
 | **Caloric** · Calorique<br>Lavoisier, 1783 | La chaleur serait un fluide. Remplacée par l’agitation des atomes. |  |
 | **Faster-than-light neutrinos** · Neutrinos plus rapides que la lumière<br>Expérience OPERA, 2011 | Une fibre optique mal branchée faussait la mesure. |  |
+
+## 1.3 · Cinq modèles et expériences
+
+| Modèle | Prédiction ou approximation | Expérience |
+|---|---|---|
+| Déplacement de Wien | λ maximale en nm ≈ 2 897 771,955 / T pour une luminance par longueur d’onde. En fréquence le maximum se trouve ailleurs. | Univers → Éléments, 5 772 K donne environ 502 nm. |
+| Stefan–Boltzmann | Le flux énergétique surfacique du corps noir vaut σT⁴. | Doubler la température en kelvins multiplie le flux par 16. |
+| Repères galactiques | La transformation rigide conserve les distances instantanées entre les corps. Les trajectoires dépendent de la translation variable dans le temps. | Orbite solaire → Repère solaire, comparer au CSV. |
+| Rotation différentielle | Dans le modèle à vitesse plate, la vitesse angulaire varie comme 1/R. Cette approximation ne s’étend pas au centre de la Galaxie. | Orbite solaire → Voie lactée, puis comparer avec la carte. |
+| Assombrissement centre-bord | Profil visuel simplifié en fonction du cosinus μ de l’angle de visée par rapport à la normale. À μ = 0, la valeur avant exposition vaut 35 % de celle du centre. | Carte → Soleil. Le profil du shader ne remplace pas une mesure spectrale. |
+
+[Sources, hypothèses et limites](EXPLORATION.md) · [Constantes physiques](https://physics.nist.gov/cuu/pdf/RevModPhys.93.025010.pdf) · [Éphémérides approchées](https://ssd.jpl.nasa.gov/planets/approx_pos.html).

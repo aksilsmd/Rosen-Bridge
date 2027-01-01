@@ -69,6 +69,8 @@ node ai/cli.mjs impact '{"diameter_m":60,"speed_km_s":15,"density":2500}'
 | `cosmology` | Age, temperature, redshift, Big Rip for any H₀, Ωm, w |
 | `black_hole`, `merger`, `star` | Kerr black holes, gravitational waves, stellar fate |
 | `world_experiment` | Change gravity, masses, distances, day, tilt, magnetic field, CO2, storms or epoch; returns orbits, climate, tides, life |
+| `solar_transit` | Optional days from 2027-01-01 (±8,000). Sun and eight planets in fixed Galactic axes in AU. |
+| `thermal_radiation` | Required kelvin between 1 and 1,000,000. Returns peak_nm and flux_W_m2 for an ideal blackbody. |
 | `life_experiment` | Same settings on the valley: what survives, causes of death |
 | `sky_position` | Distance and state of a planet, moon, asteroid, comet or star at a date |
 | `impact`, `rogue_star` | Asteroid effects, 10-body solar system disruption |
