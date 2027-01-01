@@ -5,7 +5,9 @@
 | Voyager | Traversée | Cross the wormhole, Earth to Saturn, at any date from 1900 to 2049 | Traverser, de la Terre à Saturne, à toute date de 1900 à 2049 |
 | | Voyage temporel | Two mouths, two dates: compare the real sky | Deux bouches, deux dates : comparer le vrai ciel |
 | | Paradoxe | Billiard ball meeting its past self | La boule de billard face à elle-même |
-| Univers | Carte | Continuous zoom through real catalogues, search by name | Zoom continu dans de vrais catalogues, recherche par nom |
+| Univers | Carte | The living Universe: real orbits, clock, 18 layers, search, appointments, probabilities | L’Univers en mouvement : vraies orbites, horloge, 18 calques, recherche, rendez-vous, probabilités |
+| | Monde | Change gravity, masses, orbits, Sun, Moon, air; planets and climate react live | Changer gravité, masses, orbites, Soleil, Lune, air ; planètes et climat réagissent en direct |
+| | Vie | A valley with autonomous plants, animals and people, in 8 epochs; reacts to the settings of *Monde* | Une vallée avec plantes, animaux et humains autonomes, à 8 époques ; réagit aux réglages de *Monde* |
 | | Histoire | Big Bang to the end of time; change H₀, Ωm, w; move by year or by period | Du Big Bang à la fin des temps ; changer H₀, Ωm, w ; avancer par année ou période |
 | | Catastrophes | Asteroid, nearby supernova, rogue star | Astéroïde, supernova proche, astre errant |
 | Physique | Forme, Rayons, Marées, Matière, Temps, Étoile, Stabilité | Shape, light rays, tides, exotic matter, clocks, microlensing | Géométrie, lumière, forces, matière exotique, horloges, microlentille |
@@ -17,6 +19,17 @@
 1. **Traversée → Traverser.** Then look back: Earth is now inside the sphere. · Retourne-toi : la Terre est dans la sphère.
 2. **Carte**, type `TRAPPIST-1` or `M31`, press Enter. · Tape le nom, puis Entrée.
 3. **Laboratoire**, choose *Gravité dans la gorge*, move `k`. Less exotic matter is needed, but time slows in the throat. · Il faut moins de matière exotique, mais le temps ralentit dans la gorge.
+
+## The living Universe · L’Univers vivant
+
+| Action | How · Comment |
+|---|---|
+| Turn, zoom, move · Tourner, zoomer, se déplacer | Drag · wheel or two fingers · Shift + drag, or Z Q S D, E, C |
+| Follow an object · Suivre un astre | Click it, or search its name · Cliquer dessus, ou chercher son nom |
+| Time · Temps | Play, pause, backwards, slower, faster, *Auto*, today · Lecture, pause, à rebours, plus lent, plus vite, *Auto*, aujourd’hui |
+| Show or hide · Afficher ou masquer | 18 checkboxes, everything on by default · 18 cases, tout est affiché au départ |
+| Experiment · Expérimenter | *Monde*: 13 sliders, ready-made cases, and actions on each planet · 13 curseurs, cas prêts et actions sur chaque planète |
+| People and animals · Humains et animaux | *Vie*: hover for needs, click to follow · survoler pour lire les besoins, cliquer pour suivre |
 
 ## New tools · Nouveaux outils
 

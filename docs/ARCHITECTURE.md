@@ -26,12 +26,19 @@ flowchart TB
 | `02-ephemeris.js` | Sun, Moon, 8 planets, sidereal time |
 | `03-formulas-cosmology.js` | Safe parser, symbolic derivatives, GLSL translation, Friedmann model |
 | `04-universe-map.js` | Catalogue decoding, 3D map, hover tooltips |
+| `04-universe-motion.js` | Real orbits: Kepler, comets, moons, satellites, rotation axes, galaxy rotation, expansion, probabilities |
+| `04-universe-view.js` | Clock, layers, point shaders (Kepler solved on the GPU), ray-traced globes, rings, eclipses, picking, navigation |
 | `05-cosmic-history.js` | Timeline and procedural scenes |
 | `06-stars-blackholes-theories.js` | Stars, mergers, Kerr, laboratory, theory library |
+| `06-theories-more.js` | Larger theory library |
 | `07-forecast-tsrp.js` | Kalman, futures, gate, anomalies |
 | `08-disasters.js` | Impacts, supernova, N-body |
 | `09-experiment-tools.js` | Tools shared by the page, the local AI and the MCP server |
+| `09-world-model.js` | 10-body laboratory, latitude climate model, air, tides, magnetic field |
+| `09-zliving-ground.js` | Autonomous ecosystem: needs, decisions, food, weather, births and deaths |
 | `10-ai-assistant.js` | Chat, journal, reports |
+| `11-ground-view.js` | 3D valley: terrain, grass, water, sky, shadows, animals and people built from capsules |
+| `11-living-panel.js` | Clock bar and panels of the three tabs |
 | `11-experience.js` | Web Worker, ray inspector, overlays, energy profile, links, tours, video, sound |
 
 ## Rendering a wormhole

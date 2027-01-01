@@ -14,16 +14,18 @@ An open-source 3D laboratory for spacetime, running in your browser with real as
 
 | Travel | Explore | Create |
 |---|---|---|
-| Cross a wormhole between Earth and Saturn, rendered by following light rays in curved space | Zoom from the Moon to the edge of the visible Universe: 43,500 real galaxies, 6,460 exoplanets, 5,025 stars | Write your own wormhole formulas; the 3D view and the physics follow |
+| Cross a wormhole between Earth and Saturn, rendered by following light rays in curved space | Watch the real Universe move, from satellites to quasars: 461 moons, 22,000 asteroids, 3,700 comets, 37,500 stars, 43,500 galaxies | Write your own wormhole formulas; the 3D view and the physics follow |
 | Step out 20 years earlier and compare the real sky of both dates | Play cosmic history from the Big Bang to 10¹⁰⁰ years, or move by year, century or billion years | Plot formulas and solve equations of motion |
-| Test the paradox: a ball that hits its younger self | Drop an asteroid, explode a nearby star, send a black hole through the solar system | Let an AI run experiments and write the report |
+| Test the paradox: a ball that hits its younger self | Change gravity, orbits, the Sun, the Moon or the air, and watch planets, climate, animals and people react, today or among dinosaurs | Let an AI run experiments and write the report |
 
-**New in 1.1:** ray-traced rotating black holes, relativistic aberration and Doppler, guided tours (including the real eclipse of 12 August 2026), follow any light ray, share links, video and HD export. See [CHANGELOG](CHANGELOG.md).
+**New in 1.2:** the living Universe with a clock, the world laboratory, and life on the ground with autonomous animals and people. See [CHANGELOG](CHANGELOG.md).
 
 Hover over any object for its details. The interface is in French for now: [translating it](ROADMAP.md) is the best first contribution.
 
 | | |
 |---|---|
+| ![The solar system in motion](docs/images/solar-system.jpg) | ![Earth and its satellites](docs/images/earth.jpg) |
+| ![A village and its inhabitants](docs/images/village.jpg) | ![Triceratops herd](docs/images/dinosaurs.jpg) |
 | ![Black hole with gas disc](docs/images/black-hole.jpg) | ![Real galaxies](docs/images/galaxies.jpg) |
 | ![Aberration and Doppler at half the speed of light](docs/images/speed.jpg) | ![Death of a massive star](docs/images/star-death.jpg) |
 | ![Asteroid impact map](docs/images/impact.jpg) | ![Cosmic history](docs/images/history.jpg) |
@@ -44,7 +46,7 @@ node --test tests/engine.test.mjs     # scientific checks, security checks, AI s
 
 Needs Python 3.8+ and Node 18+. No package to install.
 
-**Connect an AI.** The engine is an [MCP](https://modelcontextprotocol.io) server with 14 tools. Any compatible assistant can drive it, and the page also talks to a local model (Ollama, LM Studio).
+**Connect an AI.** The engine is an [MCP](https://modelcontextprotocol.io) server with 17 tools. Any compatible assistant can drive it, and the page also talks to a local model (Ollama, LM Studio).
 
 ```json
 { "mcpServers": { "rosen-bridge": { "command": "node", "args": ["/path/to/Rosen-Bridge/ai/mcp-server.mjs"] } } }
@@ -67,7 +69,7 @@ flowchart LR
 
 ## Can you trust the numbers?
 
-Press **Vérifier** in the app: 74 checks run again on your own device. Examples:
+Press **Vérifier** in the app: 100 checks run again on your own device. Examples:
 
 | Check | Obtained | Reference |
 |---|---|---|
@@ -82,7 +84,7 @@ Method, limits and known weak points: [Validation](docs/VALIDATION.md).
 
 ## Theories and algorithms
 
-- [Theory library](docs/THEORIES.md): 41 entries, from confirmed physics to rejected ideas, each with its evidence status.
+- [Theory library](docs/THEORIES.md): 134 entries, from confirmed physics to rejected ideas, each with its evidence status.
 - [TSRP and TSRP-T](docs/TSRP.md): this project's own framework for management and forecasting. It rereads the past of a system, simulates 2,000 futures and computes the **last date when a decision still works**. Includes the equations, the Python test bench and the negative results.
 
 ## Contribute

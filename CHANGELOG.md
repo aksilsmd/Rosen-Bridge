@@ -1,6 +1,6 @@
 # Changelog · Journal des versions
 
-## 1.2.0 (in progress)
+## 1.2.0
 
 **The living universe.** The map now moves with real orbits: planets, 461 moons, 22,087 asteroids, 3,749 comets, 17,018 satellites, 37,586 stars with proper motions, exoplanet systems, pulsars, clusters, quasars. Clock from real time to 100 million years per second, backwards too. 18 layers to show or hide. Textured globes, rings, eclipses, free flight, tracking, probabilities at the chosen date.
 

@@ -2,7 +2,7 @@
 
 ## How numbers are checked · Comment les nombres sont vérifiés
 
-Each check compares the engine with an exact solution or a published measurement. Run them with **Vérifier** in the app (74 checks with a graphics card) or `node ai/cli.mjs self_test` (53 checks).
+Each check compares the engine with an exact solution or a published measurement. Run them with **Vérifier** in the app (100 checks with a graphics card) or `node ai/cli.mjs self_test` (53 checks).
 *Chaque contrôle compare le moteur à une solution exacte ou à une mesure publiée.*
 
 | Domain | Examples |
@@ -12,6 +12,9 @@ Each check compares the engine with an exact solution or a published measurement
 | Cosmology | Age, recombination at z = 1090, age at z = 14.44 |
 | Black holes | ISCO, efficiency, shadow width √27, evaporation time, GW150914 mass and spin |
 | Impacts | Chicxulub crater, Chelyabinsk energy and altitude |
+| Living Universe | Mars, Ceres, Apophis, Pluto, Io and Titan against JPL Horizons; Halley's period; Gliese 710 flyby; one galactic turn |
+| World laboratory | Present climate, CO2 doubling, ice age, auroras of 1859, Roche limit, energy conservation, doubled gravity, halved Sun |
+| Life | No invalid value, populations persist in the real world, physical limits of weight and cold |
 | Forecast | Known last date, memory limit, anomaly position |
 
 ## Known limits · Limites connues
@@ -25,8 +28,15 @@ Each check compares the engine with an exact solution or a published measurement
 | Eclipse tour | The mouth is placed on the real shadow axis; the corona is drawn |
 | Sound | A translation of curvature and Doppler into tones. Space is silent |
 | Mergers | Newtonian inspiral joined to the final ringing; not a numerical relativity waveform |
-| Sky | No proper motion or precession; clouds are a real image, but not of the chosen day |
+| Sky (wormhole views) | No proper motion or precession; clouds are a real image, but not of the chosen day |
 | Map | The Milky Way disc and the far Universe are statistical illustrations. The visible Universe holds at least hundreds of billions of galaxies; no catalogue lists them all |
+| Orbits | Two-body motion from January 2027 elements: no mutual perturbation of asteroids. Planets reliable from 1800 to 2050, indicative beyond ±3,000 years, unpredictable beyond tens of millions. Small moons: real orbit, indicative place. Satellites: a few days around 1 January 2027 |
+| Stars | Straight-line motion, frozen beyond 5 million years. Galaxy rotation: flat curve at 229 km/s, arms as a wave |
+| Globes | Every world is lit as if it received the same light. Flat colour where no probe took pictures. Most small moons have no map |
+| Exoplanets | Real distances, periods and sizes; tilt, starting place and appearance are invented |
+| Galaxies up close | Point models drawn from the catalogue type, not photographs |
+| World laboratory | Newtonian gravity. Climate reduced to 30 latitude bands with a few constants tuned on the present: read trends, not forecasts. Habitability index: defined by this project |
+| Life | Agents follow simple rules and are not conscious. Numbers and behaviours are an illustration. Colours and part of the shapes of extinct species are assumptions |
 | Cosmic history | Temperatures and dates are calculated; shapes are drawn at random |
 | Stars | Approximate mass limits and lifetimes; composition ignored |
 | Impacts | No relief, tsunami or climate model |
