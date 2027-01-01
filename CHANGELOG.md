@@ -1,5 +1,15 @@
 # Changelog · Journal des versions
 
+## 1.2.0 (in progress)
+
+**The living universe.** The map now moves with real orbits: planets, 461 moons, 22,087 asteroids, 3,749 comets, 17,018 satellites, 37,586 stars with proper motions, exoplanet systems, pulsars, clusters, quasars. Clock from real time to 100 million years per second, backwards too. 18 layers to show or hide. Textured globes, rings, eclipses, free flight, tracking, probabilities at the chosen date.
+
+**World laboratory.** Gravity, masses, distances, day length, tilt, magnetic field, solar storms, CO2, dust: 10-body Newtonian orbits and a latitude climate model react live.
+
+**Life on the ground.** A 3D valley with grass, water, trees, autonomous animals and people, in 8 epochs including dinosaurs. They react to the laboratory settings. Simple rules, illustration.
+
+**Library.** More than 120 theories with their evidence status, including current research. New AI tools: `world_experiment`, `sky_position`, `life_experiment`.
+
 ## 1.1.0
 
 **Physics · Physique**
