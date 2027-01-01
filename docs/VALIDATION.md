@@ -2,7 +2,7 @@
 
 ## How numbers are checked · Comment les nombres sont vérifiés
 
-Each check compares the engine with an exact solution or a published measurement. Run them with **Vérifier** in the app (60 checks with a graphics card) or `node ai/cli.mjs self_test` (52 checks).
+Each check compares the engine with an exact solution or a published measurement. Run them with **Vérifier** in the app (74 checks with a graphics card) or `node ai/cli.mjs self_test` (53 checks).
 *Chaque contrôle compare le moteur à une solution exacte ou à une mesure publiée.*
 
 | Domain | Examples |
@@ -20,7 +20,10 @@ Each check compares the engine with an exact solution or a published measurement
 |---|---|
 | Wormhole | Static and round. Stability is not computed; the *Stabilité* tab is an illustration |
 | Time travel | The past motion of the mouth is not drawn. The idea requires matter never observed in useful amounts |
-| Black hole image | No rotation in the 3D view; the disc is thin; its swirls are decorative |
+| Black hole image | Kerr rays are integrated (gap to a finer computation: 0.6° at most away from the shadow edge). The disc is thin, its brightness law is a simplified Shakura-Sunyaev profile tied to the ISCO, exposure is chosen for readability, swirls are decorative |
+| High speed | Exact for black bodies; planet images are treated as lit by a 5772 K Sun; exposure adapts like an eye |
+| Eclipse tour | The mouth is placed on the real shadow axis; the corona is drawn |
+| Sound | A translation of curvature and Doppler into tones. Space is silent |
 | Mergers | Newtonian inspiral joined to the final ringing; not a numerical relativity waveform |
 | Sky | No proper motion or precession; clouds are a real image, but not of the chosen day |
 | Map | The Milky Way disc and the far Universe are statistical illustrations. The visible Universe holds at least hundreds of billions of galaxies; no catalogue lists them all |
@@ -38,4 +41,5 @@ We list them because they show what the checks are for.
 - Sign error in the brightness of the inner lensed image.
 - Rock density used instead of air density in the asteroid break-up formula: airburst at 116 km instead of 31 km.
 - Ordinary matter subtracted from exotic matter, which produced a negative total.
+- Kerr integration in `r` amplified rounding errors (shadow 24% too wide); rewritten in `1/r`.
 - Forecast fan too narrow, because the model ignored its own uncertainty.

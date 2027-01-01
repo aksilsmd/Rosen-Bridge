@@ -18,11 +18,14 @@ Un laboratoire 3D libre de l’espace-temps, dans ton navigateur, avec de vraies
 | Ressortir 20 ans plus tôt et comparer le vrai ciel des deux dates | Jouer l’histoire du cosmos, du Big Bang à 10¹⁰⁰ ans, ou avancer par année, siècle ou milliard d’années | Tracer des formules et résoudre des équations |
 | Tester le paradoxe : une boule qui se percute elle-même | Faire tomber un astéroïde, exploser une étoile proche, passer un trou noir dans le système solaire | Laisser une IA mener des expériences et rédiger le compte rendu |
 
+**Nouveau en 1.1 :** trous noirs en rotation calculés rayon par rayon, aberration et effet Doppler, visites guidées (dont la vraie éclipse du 12 août 2026), suivi d’un rayon de lumière, liens de partage, vidéo et image HD. Voir le [journal](CHANGELOG.md).
+
 Passe le curseur sur un objet pour voir sa fiche.
 
 | | |
 |---|---|
 | ![Trou noir et son disque](docs/images/black-hole.jpg) | ![Vraies galaxies](docs/images/galaxies.jpg) |
+| ![Aberration et Doppler à la moitié de la vitesse de la lumière](docs/images/speed.jpg) | ![Mort d’une étoile massive](docs/images/star-death.jpg) |
 | ![Impact d’astéroïde](docs/images/impact.jpg) | ![Histoire de l’Univers](docs/images/history.jpg) |
 | ![Fusion de trous noirs](docs/images/merger.jpg) | ![Futurs et dernière date pour agir](docs/images/forecast.jpg) |
 
@@ -45,7 +48,7 @@ Il faut Python 3.8 ou plus et Node 18 ou plus. Aucun paquet à installer.
 
 ## Peut-on faire confiance aux nombres ?
 
-Le bouton **Vérifier** relance 60 contrôles sur ton appareil : âge de l’Univers, éclipse du 12 août 2026, masse finale de GW150914, altitude d’explosion de Tcheliabinsk, déviation de la lumière. Méthode, limites et points faibles connus : [validation](docs/VALIDATION.md).
+Le bouton **Vérifier** relance 74 contrôles sur ton appareil : âge de l’Univers, éclipse du 12 août 2026, masse finale de GW150914, altitude d’explosion de Tcheliabinsk, déviation de la lumière. Méthode, limites et points faibles connus : [validation](docs/VALIDATION.md).
 
 ## Théories et algorithmes
 

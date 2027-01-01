@@ -13,11 +13,9 @@ Every line is open. Pick one, open an issue, say you are on it. · Chaque ligne 
 
 ## Physics · Physique
 
-- [ ] Ray tracing around a rotating (Kerr) black hole
 - [ ] Dynamic wormholes: evolution in time, real stability analysis
 - [ ] Rotating (Teo) wormholes and charged ones
 - [ ] Alcubierre bubble in the laboratory, with its energy cost
-- [ ] Redshift and blueshift of colours for a moving traveller
 - [ ] Full waveforms (effective-one-body or numerical relativity tables)
 - [ ] General metric entered by the user, with curvature computed automatically
 - [ ] Modified gravity and dynamic dark energy (w₀, wₐ)
@@ -50,7 +48,6 @@ Every line is open. Pick one, open an issue, say you are on it. · Chaque ligne 
 ## Experience · Expérience
 
 - [ ] Virtual reality headset mode
-- [ ] Guided tours and lessons by school level
-- [ ] Video export, shareable links with settings
+- [ ] More guided tours, lessons by school level
 - [ ] WebGPU renderer
 - [ ] Installable offline app (PWA)

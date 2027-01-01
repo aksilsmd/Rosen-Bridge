@@ -8,7 +8,7 @@ flowchart TB
   subgraph src
     P[page.html<br>interface, WebGL pipeline] 
     S[shader.glsl<br>light rays, Earth, Saturn, discs]
-    M[modules/01 to 10]
+    M[modules/01 to 11]
   end
   D[data/*.json] --> B[build.py]
   P --> B
@@ -32,6 +32,7 @@ flowchart TB
 | `08-disasters.js` | Impacts, supernova, N-body |
 | `09-experiment-tools.js` | Tools shared by the page, the local AI and the MCP server |
 | `10-ai-assistant.js` | Chat, journal, reports |
+| `11-experience.js` | Web Worker, ray inspector, overlays, energy profile, links, tours, video, sound |
 
 ## Rendering a wormhole
 
@@ -42,6 +43,18 @@ $$l'^2=e^{-2\Phi}-\frac{b^2}{r^2},\qquad l''=-\Phi'e^{-2\Phi}+\frac{b^2r'}{r^3},
 The sign of $l$ at the end says which sky is hit. Then the shader draws that sky: Earth with Rayleigh scattering, oceans, clouds and city lights, Saturn with its rings and shadows, the Moon, 5,044 stars. 24 shifted images are averaged for smooth edges. If the device slows down, resolution drops during movement and returns when still.
 
 In the laboratory, your formula is parsed into a tree, differentiated exactly, then written as shader code. User text never reaches the compiler directly.
+
+## Rotating black holes
+
+Rays use Mino time and `y = 1/r`, so the radial equation is a cubic polynomial with no square root. The direction `n` is a unit vector on a sphere, which removes the usual singularity at the poles, and frame dragging is added as a rotation about the axis. The same scheme exists in JavaScript (`Kerr.suis`) to check the shader.
+
+## Moving fast
+
+The view direction is transformed back to the rest frame before tracing. A black body seen with Doppler factor D stays a black body at temperature T·D, so each colour channel is scaled by an exact Planck ratio.
+
+## Background computing
+
+Engine sections between the worker markers are read from the page's own script and run in a `Blob` Web Worker. `differe()` keeps the last value on screen until the new one arrives, and computes directly when no worker is available.
 
 ## Add a simulation tab
 
