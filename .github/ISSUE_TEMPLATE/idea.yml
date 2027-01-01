@@ -1,0 +1,9 @@
+name: Idea, theory or dataset · Idée, théorie ou données
+description: Propose a simulation, a theory card or a catalogue
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: "Your idea · Ton idée" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "Source and evidence status · Source et niveau de preuve" }

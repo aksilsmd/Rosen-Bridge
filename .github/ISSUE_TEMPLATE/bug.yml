@@ -1,0 +1,9 @@
+name: Bug or wrong result · Bug ou résultat faux
+description: Something breaks or a number looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: "What happened? · Que se passe-t-il ?", description: "Tab, settings, result obtained, result expected and its source" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: "Browser and device · Navigateur et appareil" }

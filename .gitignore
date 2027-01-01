@@ -1,0 +1,5 @@
+__pycache__/
+.pytest_cache/
+*.nbi
+*.nbc
+.DS_Store

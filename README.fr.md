@@ -1,0 +1,63 @@
+<h1 align="center">Rosen Bridge</h1>
+<p align="center"><b>Traverse un trou de ver, remonte l’Univers, teste tes propres équations.</b><br>
+Un laboratoire 3D libre de l’espace-temps, dans ton navigateur, avec de vraies données astronomiques.</p>
+<p align="center"><b>Simulation en direct : lien dans l’encadré « About » de cette page</b> ·
+<a href="../../raw/main/index.html">Télécharger le fichier unique</a> ·
+<a href="README.md">Read in English</a></p>
+
+![La Terre, un trou de ver et Saturne vue à travers la gorge](docs/images/wormhole.jpg)
+
+> **Ce qui est réel, ce qui ne l’est pas.** Aucun trou de ver n’a été observé, et aucune méthode connue ne mène au passé.
+> Le projet calcule ce que disent les équations *si* un trou de ver existait. Chaque résultat porte une étiquette : **calculé**, **illustration** ou **hypothèse**.
+
+## Ce que tu peux faire
+
+| Voyager | Explorer | Créer |
+|---|---|---|
+| Traverser un trou de ver entre la Terre et Saturne ; l’image suit les rayons de lumière dans l’espace courbe | Zoomer de la Lune au bord de l’Univers visible : 43 500 vraies galaxies, 6 460 exoplanètes, 5 025 étoiles | Écrire tes formules de trou de ver ; la 3D et les calculs suivent |
+| Ressortir 20 ans plus tôt et comparer le vrai ciel des deux dates | Jouer l’histoire du cosmos, du Big Bang à 10¹⁰⁰ ans, ou avancer par année, siècle ou milliard d’années | Tracer des formules et résoudre des équations |
+| Tester le paradoxe : une boule qui se percute elle-même | Faire tomber un astéroïde, exploser une étoile proche, passer un trou noir dans le système solaire | Laisser une IA mener des expériences et rédiger le compte rendu |
+
+Passe le curseur sur un objet pour voir sa fiche.
+
+| | |
+|---|---|
+| ![Trou noir et son disque](docs/images/black-hole.jpg) | ![Vraies galaxies](docs/images/galaxies.jpg) |
+| ![Impact d’astéroïde](docs/images/impact.jpg) | ![Histoire de l’Univers](docs/images/history.jpg) |
+| ![Fusion de trous noirs](docs/images/merger.jpg) | ![Futurs et dernière date pour agir](docs/images/forecast.jpg) |
+
+## Démarrer
+
+**L’utiliser.** Ouvre la simulation en direct, ou télécharge `index.html` et double-clique dessus. Un seul fichier, sans installation, même hors connexion.
+
+**Prendre le code.**
+
+```bash
+git clone ADRESSE     # bouton vert « Code » de cette page
+cd Rosen-Bridge
+python3 build.py                      # reconstruit index.html et ai/engine.mjs
+node --test tests/engine.test.mjs     # contrôles scientifiques, sécurité, serveur IA
+```
+
+Il faut Python 3.8 ou plus et Node 18 ou plus. Aucun paquet à installer.
+
+**Brancher une IA.** Le moteur est un serveur [MCP](https://modelcontextprotocol.io) de 14 outils. Tout assistant compatible peut le piloter. La page parle aussi à une IA locale (Ollama, LM Studio). Procédure complète : [guide IA](docs/AI.md).
+
+## Peut-on faire confiance aux nombres ?
+
+Le bouton **Vérifier** relance 60 contrôles sur ton appareil : âge de l’Univers, éclipse du 12 août 2026, masse finale de GW150914, altitude d’explosion de Tcheliabinsk, déviation de la lumière. Méthode, limites et points faibles connus : [validation](docs/VALIDATION.md).
+
+## Théories et algorithmes
+
+- [Bibliothèque de théories](docs/THEORIES.md) : 41 fiches, du confirmé à l’écarté, avec leur niveau de preuve.
+- [TSRP et TSRP-T](docs/TSRP.md) : le cadre créé par ce projet pour la gestion et la prévision. Il relit le passé d’un système, simule 2 000 futurs et calcule la **dernière date où une décision suffit encore**. Équations, banc d’essai Python et résultats négatifs compris.
+
+## Contribuer
+
+Physiciens, développeurs, designers, enseignants et traducteurs sont les bienvenus. Commence par [CONTRIBUTING.md](CONTRIBUTING.md) et la [feuille de route](ROADMAP.md), qui classe les idées par difficulté.
+
+[Architecture](docs/ARCHITECTURE.md) · [Mode d’emploi](docs/GUIDE.md) · [Sécurité](SECURITY.md) · [Données et crédits](data/CREDITS.md) · [Citer le projet](CITATION.cff)
+
+## Licence
+
+Code : [MIT](LICENSE). Images et catalogues gardent leur licence, indiquée dans [data/CREDITS.md](data/CREDITS.md).
