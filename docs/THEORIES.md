@@ -76,3 +76,125 @@ String theory, loop quantum gravity, cosmic strings, the Tipler cylinder, the G�
 Equations of the methods created here · Équations des méthodes créées ici : [TSRP.md](TSRP.md).
 
 Missing one? Open an issue with its source. · Il en manque une ? Ouvre une *issue* avec sa source.
+
+## Added in 1.2 · Ajouts de la version 1.2
+
+French text only for now; English translations are welcome. · Textes en français pour l’instant.
+
+### Confirmed · Confirmée
+
+| Theory · Théorie | Français | Equation |
+|---|---|---|
+| **Mass-energy equivalence** · Équivalence masse-énergie<br>Einstein, 1905 | Une masse au repos contient une énergie immense. Vérifiée dans chaque réacteur nucléaire et chaque accélérateur. | `E = mc²` |
+| **Photoelectric effect** · Effet photoélectrique<br>Einstein, 1905 | La lumière arrive par grains, les photons. C’est pour cela qu’Einstein a reçu le prix Nobel. | `E = hν − W` |
+| **Brownian motion** · Mouvement brownien<br>Einstein, 1905 ; Perrin, 1908 | Le tremblement d’un grain de pollen prouve que les atomes existent. | `⟨x²⟩ = 2Dt` |
+| **Equivalence principle** · Principe d’équivalence<br>Einstein, 1907 | Dans un ascenseur fermé, pesanteur et accélération sont indiscernables. Le satellite MICROSCOPE l’a vérifié à un millionième de milliardième près. | `m inerte = m grave` |
+| **Perihelion advance of Mercury** · Avance du périhélie de Mercure<br>Einstein, 1915 | L’orbite de Mercure tourne de 43 secondes d’arc de trop par siècle pour Newton. La relativité donne le bon chiffre. | `Δφ = 6πGM / (a(1 − e²)c²)` |
+| **Gravitational time dilation** · Ralentissement du temps par la gravité<br>Einstein, 1907 ; Pound et Rebka, 1959 | Une horloge en altitude avance plus vite. Le GPS corrige cet effet chaque jour. | `Δt′ = Δt √(1 − 2GM/rc²)` |
+| **Stimulated emission** · Émission stimulée<br>Einstein, 1917 | Un photon peut en faire naître un autre, identique. C’est le principe du laser. | `B₁₂ = B₂₁` |
+| **Frame dragging** · Entraînement de l’espace<br>Lense et Thirring, 1918 ; Gravity Probe B, 2011 | Un astre qui tourne entraîne l’espace autour de lui. | `ω = 2GJ / (c²r³)` |
+| **Bose-Einstein condensate** · Condensat de Bose-Einstein<br>Bose et Einstein, 1925 ; créé en 1995 | Près du zéro absolu, des milliers d’atomes se comportent comme un seul. | `n λ³ ≥ 2,612` |
+| **EPR paradox** · Paradoxe EPR<br>Einstein, Podolsky et Rosen, 1935 | Ils y voyaient la preuve que la mécanique quantique est incomplète. Les expériences ont donné tort à cette lecture : l’intrication est réelle. | `\|ψ⟩ = (\|01⟩ − \|10⟩)/√2` |
+| **Kepler's laws** · Lois de Kepler<br>Kepler, 1609 et 1619 | Les planètes suivent des ellipses. La carte de ce simulateur les utilise pour plus de 22 000 astres. | `T² ∝ a³` |
+| **Newtonian gravitation** · Gravitation de Newton<br>Newton, 1687 | Une même loi pour la pomme et la Lune. Excellente tant que la gravité reste faible. L’onglet Monde la calcule en direct. | `F = G m₁m₂ / r²` |
+| **Lagrangian and Hamiltonian mechanics** · Mécanique de Lagrange et Hamilton<br>Lagrange 1788, Hamilton 1833 | La nature suit le chemin qui rend l’action stationnaire. Presque toute la physique s’écrit ainsi. | `δ∫L dt = 0` |
+| **Noether's theorem** · Théorème de Noether<br>Emmy Noether, 1918 | À chaque symétrie correspond une quantité conservée. L’énergie se conserve parce que les lois ne changent pas avec le temps. | `∂ₐjᵃ = 0` |
+| **Electromagnetism** · Électromagnétisme<br>Faraday ; Maxwell, 1865 | Électricité, magnétisme et lumière sont un seul phénomène. | `∇·E = ρ/ε₀ ; ∇×B = μ₀J + …` |
+| **Thermodynamics** · Thermodynamique<br>Carnot 1824, Clausius, Kelvin | La chaleur va du chaud au froid, et le désordre total ne diminue pas. C’est la flèche du temps. | `dS ≥ 0` |
+| **Statistical physics** · Physique statistique<br>Boltzmann, 1877 ; Gibbs | La température et la pression viennent du hasard de milliards de milliards de particules. | `S = k ln W` |
+| **Deterministic chaos** · Chaos déterministe<br>Poincaré 1890, Lorenz 1963 | De petits écarts grandissent vite. La météo et, à très long terme, les planètes sont imprévisibles. | `δ(t) ≈ δ₀ e^(λt)` |
+| **Three-body problem** · Problème à trois corps<br>Poincaré, 1890 | Trois astres qui s’attirent n’ont pas de formule générale. Il faut calculer pas à pas. |  |
+| **Uncertainty principle** · Principe d’incertitude<br>Heisenberg, 1927 | Position et vitesse ne peuvent pas être toutes deux précises. | `Δx Δp ≥ ħ/2` |
+| **Dirac equation** · Équation de Dirac<br>Dirac, 1928 | Elle unit quantique et relativité, et a prédit l’antimatière avant sa découverte. | `(iħγᵃ∂ₐ − mc)ψ = 0` |
+| **Quantum electrodynamics** · Électrodynamique quantique<br>Feynman, Schwinger, Tomonaga, 1948 | La théorie la plus précise jamais testée : une dizaine de chiffres exacts. | `g ≈ 2,002 319` |
+| **Standard Model of particles** · Modèle standard des particules<br>Glashow, Weinberg, Salam et d’autres, années 1970 | 17 particules et trois forces. Il ignore la gravité, la matière noire et la masse des neutrinos. | `SU(3) × SU(2) × U(1)` |
+| **Higgs boson** · Boson de Higgs<br>Higgs, Englert, Brout, 1964 ; vu en 2012 | Un champ présent partout donne leur masse aux particules. | `m ≈ 125 GeV` |
+| **Quantum chromodynamics** · Chromodynamique quantique<br>Gross, Wilczek, Politzer, 1973 | Les quarks sont liés par les gluons. L’essentiel de ta masse vient de cette énergie. | `SU(3)` |
+| **Bell inequalities** · Inégalités de Bell<br>Bell 1964, Aspect 1982, Nobel 2022 | Aucune théorie à variables cachées locales ne reproduit les mesures. | `\|S\| ≤ 2, mesuré ≈ 2,8` |
+| **Neutrino oscillation** · Oscillation des neutrinos<br>Pontecorvo 1957, prouvée en 1998 | Les neutrinos changent de type en vol, donc ils ont une masse. | `P = sin²2θ sin²(Δm²L/4E)` |
+| **Decoherence** · Décohérence<br>Zeh 1970, Zurek | Le contact avec l’environnement efface vite les effets quantiques visibles. |  |
+| **Big Bang nucleosynthesis** · Nucléosynthèse primordiale<br>Alpher, Gamow, 1948 | Les trois premières minutes ont fabriqué l’hydrogène, l’hélium et un peu de lithium, dans les proportions observées. | `He/H ≈ 25 % en masse` |
+| **Cosmic microwave background** · Fond diffus cosmologique<br>Prédit en 1948, vu en 1965 | La lumière la plus ancienne, émise 380 000 ans après le Big Bang. | `T = 2,7255 K` |
+| **Stellar nucleosynthesis** · Nucléosynthèse des étoiles<br>Burbidge, Burbidge, Fowler, Hoyle, 1957 | Le carbone, l’oxygène et le fer de ton corps ont été faits dans des étoiles. |  |
+| **Chandrasekhar limit** · Limite de Chandrasekhar<br>Chandrasekhar, 1931 | Au-delà d’environ 1,4 Soleil, une naine blanche ne tient plus. | `M ≈ 1,4 M☉` |
+| **Formation of the solar system** · Formation du Système solaire<br>Kant, Laplace ; Safronov | Un nuage s’effondre en disque, puis les grains s’agglomèrent en planètes. Des disques semblables sont photographiés. |  |
+| **Evolution by natural selection** · Évolution par sélection naturelle<br>Darwin et Wallace, 1858 | Les variations utiles se transmettent. Confirmée par les fossiles, l’ADN et l’observation directe. |  |
+| **Plate tectonics** · Tectonique des plaques<br>Wegener 1912, acceptée vers 1968 | Les continents dérivent de quelques centimètres par an. | `v ≈ 2 à 10 cm/an` |
+| **Greenhouse effect** · Effet de serre<br>Fourier 1824, Foote 1856, Tyndall, Arrhenius 1896 | Le CO₂ retient la chaleur. Doubler sa quantité réchauffe la Terre d’environ 3 °C. | `ΔF = 5,35 ln(C/C₀)` |
+| **Milankovitch cycles** · Cycles de Milankovitch<br>Milankovitch, 1920 | L’orbite et l’inclinaison de la Terre rythment les âges de glace. | `23 000, 41 000 et 100 000 ans` |
+| **Geodynamo** · Dynamo terrestre<br>Larmor 1919, Elsasser, Bullard | Le fer liquide en mouvement crée le champ magnétique. | `∂B/∂t = ∇×(v×B) + η∇²B` |
+
+### Partly tested · Testée en partie
+
+| Theory · Théorie | Français | Equation |
+|---|---|---|
+| **Cosmological constant** · Constante cosmologique<br>Einstein, 1917 | Un terme ajouté pour un Univers immobile, abandonné, puis repris en 1998 pour expliquer l’accélération. | `Λ ≈ 1,1 × 10⁻⁵² m⁻²` |
+| **Stability of the solar system** · Stabilité du Système solaire<br>Laskar, 1989 ; Laskar et Gastineau, 2009 | Environ 1 % de chances que Mercure quitte son orbite avant 5 milliards d’années. | `λ ≈ 1 / 5 millions d’années` |
+| **Spiral density waves** · Ondes de densité spirales<br>Lin et Shu, 1964 | Les bras d’une galaxie sont une onde, comme un bouchon sur une route. La carte suit ce modèle. | `Ω onde ≈ 28 km/s/kpc` |
+| **Giant impact and birth of the Moon** · Impact géant et naissance de la Lune<br>Hartmann et Davis, 1975 | Une planète de la taille de Mars aurait heurté la jeune Terre. Scénario favori, détails discutés. |  |
+| **Nice model** · Modèle de Nice<br>Gomes, Levison, Morbidelli, Tsiganis, 2005 | Jupiter et Saturne auraient migré et bousculé tout le Système solaire. |  |
+| **Brans-Dicke theory** · Théorie de Brans et Dicke<br>Brans et Dicke, 1961 | La constante de gravité varierait. La sonde Cassini impose des écarts infimes, sinon nuls. | `ω > 40 000` |
+| **Black hole thermodynamics** · Thermodynamique des trous noirs<br>Bekenstein 1972, Hawking 1974 | Un trou noir a une entropie, proportionnelle à sa surface. Les ondes gravitationnelles confirment que la surface ne diminue pas. | `S = kc³A / 4Għ` |
+| **Quantum energy inequalities** · Inégalités d’énergie quantique<br>Ford et Roman, 1995 | L’énergie négative ne peut être ni grande ni longue à la fois. Cela limite fortement trous de ver et propulsions. | `\|ρ\| τ⁴ ≤ constante` |
+| **Snowball Earth** · Terre boule de neige<br>Budyko 1969, Kirschvink 1992 | La glace renvoie la lumière et s’étend toute seule. La Terre aurait gelé presque entièrement il y a 700 millions d’années. | `albédo 0,3 → 0,6` |
+| **Gaia hypothesis** · Hypothèse Gaïa<br>Lovelock et Margulis, 1974 | La vie règle en partie son environnement. Ce sont surtout les versions modestes qui sont admises. |  |
+| **Predator-prey system** · Système proie-prédateur<br>Lotka 1925, Volterra 1926 | Proies et prédateurs montent et descendent à tour de rôle. Le jeu de l’onglet Vie en donne une version simple. | `dx/dt = ax − bxy` |
+
+### Under active research · En cours de recherche
+
+| Theory · Théorie | Français | Equation |
+|---|---|---|
+| **Objective collapse** · Réduction objective<br>Ghirardi, Rimini, Weber 1986 ; Penrose | L’onde quantique s’effondrerait toute seule pour les gros objets. Des expériences resserrent les limites. | `τ ≈ ħ/E` |
+| **Hubble tension** · Tension de Hubble<br>Depuis 2016 environ | Deux méthodes solides donnent deux vitesses d’expansion : environ 67 et 73 km/s/Mpc. Erreur cachée ou physique nouvelle ? | `H₀ = 67 ou 73` |
+| **Evolving dark energy** · Énergie noire variable<br>DESI, 2024 et 2025 | Des relevés de galaxies suggèrent qu’elle s’affaiblirait avec le temps. Indice sérieux, pas encore une découverte. | `w(a) = w₀ + wₐ(1 − a)` |
+| **Early galaxies of the Webb telescope** · Galaxies précoces du télescope Webb<br>Depuis 2022 | Des galaxies brillantes existent plus tôt que prévu. On ajuste surtout la formation des étoiles. | `z > 14` |
+| **Baryogenesis** · Baryogenèse<br>Sakharov, 1967 | Pourquoi reste-t-il de la matière et presque pas d’antimatière ? Trois conditions sont connues, pas le mécanisme. | `n_b / n_γ ≈ 6 × 10⁻¹⁰` |
+| **Information paradox** · Paradoxe de l’information<br>Hawking 1976, îlots et courbe de Page 2019 | Ce qui tombe dans un trou noir est-il perdu ? Des calculs récents suggèrent que non. Le mécanisme reste obscur. |  |
+| **Gravity from entanglement** · Gravité née de l’intrication<br>Van Raamsdonk, 2010 ; Ryu et Takayanagi | La géométrie de l’espace viendrait de liens quantiques. | `S = A / 4G` |
+| **Simulated holographic wormhole** · Trou de ver holographique simulé<br>Jafferis et coll., 2022 | Un calcul sur processeur quantique imite les équations d’un trou de ver. Aucun passage réel dans l’espace, et l’interprétation est contestée. | `SYK` |
+| **Chemical origin of life** · Origine chimique de la vie<br>Oparin, Haldane ; Miller, 1953 | Des briques du vivant se forment seules. Le passage à la cellule reste inconnu. |  |
+| **Fermi paradox** · Paradoxe de Fermi<br>Fermi, 1950 | S’il y a tant de planètes, où sont les autres ? Beaucoup de réponses, aucune vérifiée. | `N = R* f n f f f L` |
+
+### Hypothesis · Hypothèse
+
+| Theory · Théorie | Français | Equation |
+|---|---|---|
+| **Einstein-Cartan theory** · Théorie d’Einstein-Cartan<br>Cartan, 1922 | L’espace peut aussi se tordre à cause du spin. Le Big Bang deviendrait un rebond. Effet trop faible pour être mesuré. | `torsion ∝ spin` |
+| **Everett's many worlds** · Mondes multiples d’Everett<br>Everett, 1957 | Chaque mesure réaliserait tous les résultats, dans des branches séparées. Mêmes prédictions que les autres lectures, donc difficile à tester. |  |
+| **Pilot wave** · Onde pilote<br>de Broglie 1927, Bohm 1952 | Les particules auraient une vraie trajectoire, guidée par une onde. | `v = (ħ/m) Im(∇ψ/ψ)` |
+| **Weakly interacting massive particles** · Particules massives interagissant peu<br>Années 1980 | Candidat classique pour la matière noire. Aucun détecteur n’en a vu. | `Ω h² ≈ 0,12` |
+| **Axions** · Axions<br>Peccei et Quinn, 1977 ; Wilczek, Weinberg | Particules très légères qui régleraient une énigme des quarks et pourraient former la matière noire. | `m ≈ 10⁻⁶ à 10⁻³ eV` |
+| **Primordial black holes** · Trous noirs primordiaux<br>Zeldovitch, Novikov, Hawking, années 1970 | Nés dans les premiers instants. Ils pourraient former une partie de la matière noire. |  |
+| **Modified gravity MOND** · Gravité modifiée MOND<br>Milgrom, 1983 | Changer la loi de Newton à très faible accélération au lieu d’ajouter de la matière. Marche pour des galaxies, mal pour les amas. | `a₀ ≈ 1,2 × 10⁻¹⁰ m/s²` |
+| **Entropic gravity** · Gravité entropique<br>Verlinde, 2010 | La gravité ne serait pas une force de base mais un effet du désordre, comme l’élasticité. | `F = T ∇S` |
+| **f(R) theories** · Théories f(R)<br>Buchdahl 1970, Starobinsky 1980 | On remplace la courbure R par une fonction de R dans les équations d’Einstein. | `S = ∫ f(R) √−g d⁴x` |
+| **Inflationary multiverse** · Multivers inflationnaire<br>Linde, Vilenkin, années 1980 | L’inflation créerait sans fin d’autres univers. On ne sait pas comment le vérifier. |  |
+| **No-boundary Universe** · Univers sans bord<br>Hartle et Hawking, 1983 | Au Big Bang, le temps se comporterait comme une direction d’espace. Il n’y aurait pas de début net. | `ψ = ∫ e^(−S/ħ)` |
+| **Conformal cyclic cosmology** · Cosmologie cyclique conforme<br>Penrose, 2005 | L’infini d’un univers serait le Big Bang du suivant. Les traces annoncées ne sont pas confirmées. |  |
+| **Holographic principle** · Principe holographique<br>’t Hooft 1993, Susskind 1995 | Tout le contenu d’un volume serait codé sur sa surface. | `S ≤ A / 4l²` |
+| **AdS/CFT correspondence** · Correspondance AdS/CFT<br>Maldacena, 1997 | Un univers avec gravité équivaut à une théorie sans gravité sur son bord. Très utile, dans un univers différent du nôtre. | `AdS₅ × S⁵ = SYM` |
+| **Firewall** · Mur de feu<br>Almheiri, Marolf, Polchinski, Sully, 2012 | L’horizon pourrait être brûlant. Cela contredirait le principe d’équivalence. |  |
+| **Supergravity and supersymmetry** · Supergravité et supersymétrie<br>Années 1970 | Chaque particule aurait une partenaire. Le LHC n’en a trouvé aucune à ce jour. |  |
+| **M-theory** · Théorie M<br>Witten, 1995 | Réunirait les cinq théories des cordes, en 11 dimensions. Aucun test connu. | `D = 11` |
+| **Extra dimensions** · Dimensions supplémentaires<br>Kaluza 1921, Klein 1926, Randall et Sundrum 1999 | D’autres dimensions, enroulées ou cachées, affaibliraient la gravité. Rien vu au-dessus du centième de millimètre environ. | `ds² = e^(−2ky) …` |
+| **Causal dynamical triangulations** · Triangulations dynamiques causales<br>Ambjørn, Loll, Jurkiewicz | Un espace-temps de petits triangles retrouve quatre dimensions à grande échelle. |  |
+| **Asymptotic safety** · Sécurité asymptotique<br>Weinberg, 1976 | La gravité serait bien définie à très haute énergie grâce à un point fixe. |  |
+| **Causal sets** · Ensembles causaux<br>Sorkin, 1987 | L’espace-temps serait un ensemble de points reliés par « avant » et « après ». | `Λ ~ 1/√V` |
+| **Postquantum gravity** · Gravité postquantique<br>Oppenheim, 2023 | La gravité resterait classique, avec une part de hasard. Testable par des mesures de masse très fines. |  |
+| **Gao-Jafferis-Wall wormhole** · Trou de ver de Gao, Jafferis et Wall<br>2017 | Un couplage quantique entre les deux bouches rend le tunnel franchissable. On ne gagne pas de temps sur le trajet extérieur. | `∫ T dx < 0` |
+| **Humanly traversable wormhole without classical exotic matter** · Trou de ver habitable sans matière exotique classique<br>Maldacena et Milekhin, 2020 | Possible dans un modèle à dimension supplémentaire. Traversée courte pour le voyageur, très longue vue de dehors. |  |
+| **Krasnikov tube** · Tube de Krasnikov<br>Krasnikov, 1995 | Un vaisseau laisserait derrière lui un couloir d’espace déformé pour rentrer vite. Exige de la matière exotique. |  |
+| **Tachyons** · Tachyons<br>Feinberg, 1967 | Particules toujours plus rapides que la lumière. Jamais observées ; en théorie des champs, elles signalent une instabilité. | `m² < 0` |
+| **Self-consistent histories** · Conservation des autohistoires<br>Novikov et coll., 1990 | Une boucle temporelle ne peut contenir que des événements cohérents entre eux. |  |
+| **Panspermia** · Panspermie<br>Arrhenius, 1903 | La vie aurait voyagé entre les mondes sur des roches. Possible, sans preuve. |  |
+
+### Rejected · Écartée
+
+| Theory · Théorie | Français | Equation |
+|---|---|---|
+| **Einstein's unified field theory** · Théorie unitaire d’Einstein<br>Einstein, 1925 à 1955 | Il a cherché trente ans à unir gravité et électromagnétisme. Ses versions n’ont pas marché. |  |
+| **Ptolemaic system** · Système de Ptolémée<br>Ptolémée, IIe siècle | La Terre au centre et des cercles sur des cercles. Pratique à l’époque, contredit par les phases de Vénus. |  |
+| **Planet Vulcan** · Planète Vulcain<br>Le Verrier, 1859 | Planète supposée près du Soleil pour expliquer Mercure. La relativité l’a rendue inutile. |  |
+| **Tired light** · Lumière fatiguée<br>Zwicky, 1929 | La lumière perdrait son énergie en route, sans expansion. Contredite par l’étirement des supernovas. |  |
+| **Caloric** · Calorique<br>Lavoisier, 1783 | La chaleur serait un fluide. Remplacée par l’agitation des atomes. |  |
+| **Faster-than-light neutrinos** · Neutrinos plus rapides que la lumière<br>Expérience OPERA, 2011 | Une fibre optique mal branchée faussait la mesure. |  |

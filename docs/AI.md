@@ -68,6 +68,9 @@ node ai/cli.mjs impact '{"diameter_m":60,"speed_km_s":15,"density":2500}'
 | `analyze_wormhole` | Throat, exotic matter, light deflection and clock rate for any r(l), Φ(l) |
 | `cosmology` | Age, temperature, redshift, Big Rip for any H₀, Ωm, w |
 | `black_hole`, `merger`, `star` | Kerr black holes, gravitational waves, stellar fate |
+| `world_experiment` | Change gravity, masses, distances, day, tilt, magnetic field, CO2, storms or epoch; returns orbits, climate, tides, life |
+| `life_experiment` | Same settings on the valley: what survives, causes of death |
+| `sky_position` | Distance and state of a planet, moon, asteroid, comet or star at a date |
 | `impact`, `rogue_star` | Asteroid effects, 10-body solar system disruption |
 | `forecast` | Learns a series, **detects anomalies**, simulates futures, finds the last date to act |
 | `evaluate` | Safe formula calculator with physical constants |
