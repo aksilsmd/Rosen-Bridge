@@ -5,12 +5,13 @@ precision highp float;
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec4 material;
+layout(location=3) in vec3 localPoint;
 uniform mat4 PV;
 uniform float ti,ve;
 out vec3 w,N,L;
 out vec4 k;
 void main(){
-  w=position;N=normal;k=material;L=position;
+  w=position;N=normal;k=material;L=material.w==6.||material.w==7.||material.w==10.?position:localPoint;
   if(k.w==7.)w.xz+=ve*.09*vec2(sin(ti*2.+w.z+w.y),cos(ti+w.x));
   gl_Position=PV*vec4(w,1.);
 }`;
@@ -28,72 +29,6 @@ const surface=(()=>{
   function local(a,t){
     const c=Math.cos(a.d),s=Math.sin(a.d);
     return (x,y,z)=>[a.x+(x*c-z*s)*t,a.y+y*t,a.z+(z*c+x*s)*t];
-  }
-  // Loft elliptical cross sections. Each row gives elevation, forward offset,
-  // sagittal radius and half width. Preserve smooth normals across the seam.
-  function boot(a,t,fx,fy,side){
-    const f=local(a,t);
-    const leather=[.19,.126,.09], sole=[.082,.071,.061];
-    const pt=(x,y,z)=>f(fx+x,fy+y,side*.1+z);
-    for(const [h,r,color] of [[-.055,-.032,sole],[-.032,.04,leather]]){
-      const ring=(i,y)=>{
-        const u=Math.PI*i/7;
-        return pt(.055+(.133-(y>0?.025:0))*Math.cos(u),y,.055*Math.sin(u));
-      };
-      for(let i=0;i<14;i++){
-        quad(ring(i,h),ring(i,r),ring(i+1,r),ring(i+1,h),color,5);
-        if(h>-.05)quad(ring(i,r),pt(.005,.086,0),pt(.006,.086,.001),ring(i+1,r),color,5);
-      }
-    }
-  }
-  function suit(a,t,bend,lean,skin,cloth){
-    const f=local(a,t), close=Math.hypot(a.x-CAV.x,a.z-CAV.z)<9;
-    const steps=close?24:10;
-    function loft(rows,color,mat){
-      let prev;
-      for(let j=0;j<rows.length;j++){
-        const [y,x,r,w]=rows[j], hi=rows[Math.min(rows.length-1,j+1)], lo=rows[Math.max(0,j-1)];
-        const ring=[];
-        for(let i=0;i<steps;i++){
-          const theta=i*2*Math.PI/steps,c=Math.cos(theta),s=Math.sin(theta);
-          const ny=-((hi[1]-lo[1])*c+(hi[2]-lo[2])*c*c+(hi[3]-lo[3])*s*s)/(hi[0]-lo[0]);
-          const p=f(x+r*c,y+bend,w*s);
-          const n=uni(sub(f(c,ny,s*r/w),f(0,0,0)));
-          ring.push([p,n,color,mat]);
-        }
-        if(prev)for(let i=0;i<steps;i++){
-          const k=(i+1)%steps;
-          for(const pt of [prev[i],ring[i],ring[k],prev[i],ring[k],prev[k]])vertex(...pt);
-        }
-        prev=ring;
-      }
-    }
-    const waist=a.s?.125:.14, x=lean*1.5;
-    loft([[.843,0,.082,.14],[.9,0,.13,.171],[.99,0,.122,.16],[1.09,0,.105,waist],
-          [1.18,lean*.4,.116,.148],[1.33,lean,.134,.18],[1.41,lean,.113,.202],
-          [1.465,lean,.084,.173],[1.507,lean,.065,.074]],cloth,5);
-    loft([[.962,0,.13,.17],[1.008,0,.128,.16]],ton(cloth,.44),5);
-    loft([[1.474,lean,.084,.105],[1.52,lean,.07,.07]],ton(cloth,1.3),5);
-    loft([[1.538,x+.063,.027,.032],[1.565,x+.04,.066,.059],[1.608,x+.017,.09,.078],
-          [1.65,x+.009,.098,.086],[1.673,x+.006,.094,.084],[1.696,x,.106,.086],
-          [1.74,x,.098,.082],[1.781,x,.062,.059],[1.795,x,.002,.002]],skin,8);
-    const hair=a.id%3?[.095,.063,.049]:[.34,.21,.115];
-    loft([[1.704,x-.025,.099,.085],[1.744,x-.012,.116,.092],[1.782,x,.09,.08],
-          [1.806,x-.012,.052,.041],[1.816,x-.022,.003,.003]],hair,9);
-    if(close){
-      const seam=ton(cloth,.59);
-      for(const sign of [-1,1]){
-        const v=(x,y,z)=>f(lean+x,y+bend,sign*z);
-        quad(v(.07,1.51,.02),v(.06,1.513,.078),v(.08,1.42,.105),v(.125,1.391,.031),ton(cloth,1.25),5);
-        const q=(x,y,z)=>f(lean+x,y+bend,sign*z);
-        quad(q(.093,1.245,.09),q(.128,1.245,.024),q(.136,1.338,.024),q(.114,1.338,.09),ton(cloth,.84),5);
-      }
-      for(let j=0;j<5;j++){
-        const y=1.09+j*.081, dx=lean*Math.min(1,j*.38)+[.107,.118,.128,.137,.116][j];
-        const point=(dy,z)=>f(dx,y+bend+dy,z);
-        quad(point(0,-.006),point(.012,-.006),point(.012,.006),point(0,.006),seam);
-      }
-    }
   }
   function cabin(h,fire,night){
     const f=local({...h,d:Math.atan2(fire.z-h.z,fire.x-h.x)},1);
@@ -156,5 +91,5 @@ const surface=(()=>{
     gl.bindBuffer(gl.ARRAY_BUFFER,g.meshBuffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,length);
   }
   function draw(g){gl.bindVertexArray(g.meshVAO);gl.drawArrays(gl.TRIANGLES,0,length/10)}
-  return {suit,boot,cabin,foliage,prepare,upload,draw,reset(){length=0}};
+  return {cabin,foliage,prepare,upload,draw,reset(){length=0}};
 })();

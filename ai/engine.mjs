@@ -774,6 +774,108 @@ const lieCa=()=>{$('cam').value=ct.m;$('cam').onchange=()=>{ct.m=$('cam').value;
 const testsCa=()=>{const q=(n,v,a,t,u='')=>({n,v,a,t,u,ok:Math.abs(v-a)<=t}),c=impact(12000,20,2700,60),m=impact(19,19,3300,18),s={im:S.im,ib:S.ib,iv:S.iv};Object.assign(S,{im:-6,ib:1,iv:30});const e=ncorps(true).fin.find(f=>f.n=='Terre'),T=[q('Impact : diamètre du cratère de Chicxulub (mesuré : environ 180 km)',c.c/1e3,180,40,' km'),q('Impact : énergie de Tcheliabinsk (mesurée : environ 0,5 Mt)',m.Mt,.5,.1,' Mt'),q('Impact : altitude d’explosion de Tcheliabinsk (mesurée : environ 30 km)',m.zb/1e3,30,8,' km'),q('Planètes : orbite de la Terre stable après 25 ans de calcul',e.a,1,.005,' ua')];Object.assign(S,s);return T};
 // ===== Pas à pas dans le temps =====
 const PAS=[[1,'1 an'],[100,'1 siècle'],[1e3,'1 000 ans'],[1e6,'1 million d’années'],[1e9,'1 milliard d’années'],[0,'Période suivante']];let pas_=1e9;const saute=s=>{anim=null;const t=tDeU(S.hu);let n;if(pas_)n=Math.max(1e-43,t+s*pas_*ANs);else{const L=EV.map(e=>e[0]);n=s>0?L.find(v=>v>t*1.0000001+.3*ANs*(t>1e10)):[...L].reverse().find(v=>v<t*.9999999-.3*ANs*(t>1e10));if(!n)return}S.hu=Math.max(0,Math.min(100,uDeT(n)));maj()};
+// Memory and local perception. Simulation seconds, positions in metres.
+// No network service, player commands or camera state enter these decisions.
+function observeValley(a,W,env,sol,cel){
+  const mem=a.memory??={history:[]};
+  const e=ESP[a.e],human=a.e==='humain';
+  let fire=null,best=14,neighbor=null,dist=12;
+  for(const tree of W.arbres){
+    if(tree.f>0){
+      const d=Math.hypot(tree.x-a.x,tree.z-a.z);
+      if(d<best){fire=tree;best=d}
+    }
+  }
+  for(const b of W.A){
+    if(b===a||b.mort||b.e!==a.e)continue;
+    const d=Math.hypot(b.x-a.x,b.z-a.z);
+    if(d<dist){dist=d;neighbor=b}
+  }
+  if(fire){
+    mem.alert={x:fire.x,z:fire.z,until:W.t+5,source:a.id};
+    for(const b of W.A){
+      if(b.e!==a.e||b===a||b.mort||Math.hypot(b.x-a.x,b.z-a.z)>19)continue;
+      b.memory??={history:[]};
+      b.memory.alert={...mem.alert};
+      if(b.et!=='fuite')b.dec=Math.min(b.dec,.2);
+    }
+  }
+  if(human&&neighbor&&dist<4&&neighbor.memory?.water?.until>W.t&&
+    (!mem.water||mem.water.until<neighbor.memory.water.until)){
+    mem.water={...neighbor.memory.water,source:neighbor.id};
+  }
+  const alert=mem.alert;
+  if(alert&&alert.until>W.t){
+    const dx=a.x-alert.x,dz=a.z-alert.z,d=Math.hypot(dx,dz);
+    if(d<24){
+      const k=Math.atan2(dz,dx);
+      a.but=[a.x+Math.cos(k)*23,a.z+Math.sin(k)*23];
+      a.vite=1;a.et='fuite';a.dec=.52;
+      a.reason=alert.source===a.id?'Arbre en feu à proximité':'Alerte incendie reçue du groupe';
+      return true;
+    }
+  }
+  if(e.f==='v')return false;
+  if(a.et==='fuite')return false;
+  if(a.et==='boire'&&mem.water?.until>W.t){
+    const {x,z,source}=mem.water;
+    if(Math.abs(sol(x,z)-W.niv)<1&&env.eau&&!env.gel){
+      a.but=[x,z];a.reason=source===a.id?'Retour à une rive connue':'Rive indiquée par un voisin';
+    }
+  }
+  if(a.et==='broute'&&mem.food?.until>W.t){
+    const {x,z}=mem.food;
+    if(W.herbe[cel(x,z)]>.38&&sol(x,z)>W.niv+.18&&Math.hypot(a.x-x,a.z-z)<18){
+      a.but=[x,z];a.reason='Retour à une pâture mémorisée';
+    }
+  }
+  if(a.et==='flane'&&a.t<.85&&neighbor&&dist>3&&neighbor.t>=.9){
+    a.but=[neighbor.x,neighbor.z];a.reason='Rejoindre un adulte du groupe';
+  }
+  return false;
+}
+function recordValley(a,W){
+  const m=a.memory??={history:[]};
+  const reason=a.reason||({boire:'Cherche une rive',broute:'Recherche de végétation',chasse:'Recherche de nourriture',
+    fuite:'Danger immédiat',coupe:'Collecte de bois',porte:'Retour au camp',parle:'Interaction sociale',
+    dort:'Repos',flane:'Exploration',abri:'Protection contre les intempéries',vole:'Recherche d’un perchoir ou vol libre'}[a.et]||ETV[a.et]||a.et);
+  if(m.history[0]?.reason!==reason){
+    m.history.unshift({at:Math.floor(W.t),reason,state:a.et});
+    m.history.length=Math.min(6,m.history.length);
+  }
+}
+// A destination is retained while it is useful. Emergencies interrupt it.
+function keepValleyGoal(a,W,E){
+  const goal=a.goal;
+  if(!goal||W.t>=goal.until||a.et!==goal.action||!a.but||a.et==='fuite')return false;
+  if(a.et==='boire')return a.soif>.02&&E.eau&&!E.gel;
+  if(a.soif>.55||a.fat>.88||E.sh<-.08||W.pluie>.6)return false;
+  if(a.et==='coupe')return a.faim<.45&&!a.porte&&a.cib?.s>.15&&!a.cib.f&&E.poids<2.6;
+  if(a.et==='cueille')return a.faim>.02&&a.cib?.fr>.01&&a.cib.s>.2&&!a.cib.f;
+  if(a.et==='bâtit')return W.bois>=12&&W.hutte.length<7;
+  return false;
+}
+function setValleyGoal(a,W){
+  const duration={coupe:44,cueille:32,'bâtit':30,boire:65}[a.et];
+  a.goal=duration?{action:a.et,until:W.t+duration}:null;
+}
+// Choose a local heading, preserving the destination across a short detour.
+function valleyHeading(a,angle,W,sol){
+  const goal=a.but, aTree=a.et==='coupe'||a.et==='cueille';
+  let best=Infinity,dir=angle;
+  const near=W.arbres.filter(t=>t.s>.25&&(!aTree||a.cib!==t)&&Math.abs(t.x-a.x)<3&&Math.abs(t.z-a.z)<3);
+  const huts=W.hutte.filter(h=>Math.hypot(h.x-goal[0],h.z-goal[1])>2.7&&Math.hypot(h.x-a.x,h.z-a.z)<5);
+  for(const off of [0,.62,-.62,1.2,-1.2,1.78,-1.78]){
+    const d=angle+off,x=a.x+1.35*Math.cos(d),z=a.z+1.35*Math.sin(d),y=sol(x,z);
+    let cost=Math.abs(off)+Math.max(0,Math.abs(y-a.y)-.45)*3;
+    if(y<W.niv-.17&&y<a.y&&!W.E?.gel)cost+=5;
+    for(const t of near)if((t.x-x)**2+(t.z-z)**2<.68)cost+=3;
+    for(const h of huts)if((h.x-x)**2+(h.z-z)**2<6.25)cost+=5;
+    if(cost<best){best=cost;dir=d}
+    if(!cost)break;
+  }
+  return dir;
+}
 // ===== Moteur d'expériences : les mêmes outils pour l'interface, Claude, une IA locale ou le serveur MCP =====
 const avec=(o,f)=>{const s={};for(const k in o){s[k]=S[k];S[k]=o[k]}try{return f()}finally{Object.assign(S,s)}};
 const nbr=(v,d,a,b,n)=>{v=v===undefined||v===null||v===''?d:+v;if(v===undefined||!isFinite(v))throw Error('nombre attendu : '+n);if(v<a||v>b)throw Error(`${n} doit être entre ${a} et ${b}`);return v};
@@ -903,7 +1005,7 @@ const createValley=()=>{const h2=(a,b)=>{let t=Math.imul(a*374761393+b*668265263
  const libre=(R=lim,hmin=.8)=>{for(let i=0;i<60;i++){const x_=(r()*2-1)*R,z=(r()*2-1)*R;if(sol(x_,z)>hmin)return[x_,z]}return[60,40]};
  const nait=(e,x_,z,bebe)=>{const E=ESP[e],a={id:++ids,e,x:x_,z,y:sol(x_,z),d:r()*6.28,v:0,vv:0,faim:r()*.5,soif:r()*.5,fat:r()*.3,sante:1,t:bebe?.45:.88+r()*.24,age:bebe?0:2+r()*6,et:'flane',but:null,dec:r(),ph:r()*6,al:E.f=='v'?8+r()*14:0,peur:0,k:E.k.map(c=>c*(.82+r()*.36)),s:r()<.5?0:1};if(e=='humain'){a.nom=PRN[(ids*7)%PRN.length]+(ids>26?' '+(1+(ids/26|0)):'');a.hab=[[.7,.25,.18],[.2,.36,.55],[.75,.6,.25],[.3,.5,.3],[.55,.5,.45],[.5,.25,.45]][(r()*6)|0];a.peau=[[.78,.57,.43],[.6,.4,.28],[.42,.27,.18],[.86,.68,.55],[.3,.19,.13]][(r()*5)|0]}W.A.push(a);return a};
  const note=m=>{W.J.unshift([W.jour,m]);W.J.length=Math.min(10,W.J.length)};
- const debut=(ep,g=7)=>{r=alea(g+ep*13);ids=0;const F=FLORE[ep];Object.assign(W,{ep,t:0,jour:0,h:.36,A:[],J:[],C:[],hist:[],nuages:.35,pluie:0,neige:0,vent:.3,flash:0,niv:0,poud:0,hutte:[],foyer:null,bois:0,eclair:0,feux:0,Tm:null,mut:0,naiss:0,morts:0,cause:{}});W.herbe=new Float32Array(CEL*CEL);W.humus=new Float32Array(CEL*CEL);for(let j=0;j<CEL;j++)for(let i=0;i<CEL;i++){const x_=(i+.5)/CEL*TAIV-TAIV/2,z=(j+.5)/CEL*TAIV-TAIV/2,h=sol(x_,z);W.humus[j*CEL+i]=h<.3?0:Math.max(.12,Math.min(1,1.15-h*.045))*(.75+.25*br(x_*.05,z*.05));W.herbe[j*CEL+i]=W.humus[j*CEL+i]*F.herbe*.8}
+ const debut=(ep,g=7)=>{acc=0;r=alea(g+ep*13);ids=0;const F=FLORE[ep];Object.assign(W,{ep,ch:0,E:null,t:0,step:0,jour:0,h:.36,A:[],J:[],C:[],hist:[],nuages:.35,pluie:0,neige:0,vent:.3,flash:0,niv:0,poud:0,hutte:[],foyer:null,bois:0,eclair:0,feux:0,Tm:null,mut:0,naiss:0,morts:0,cause:{}});W.herbe=new Float32Array(CEL*CEL);W.humus=new Float32Array(CEL*CEL);for(let j=0;j<CEL;j++)for(let i=0;i<CEL;i++){const x_=(i+.5)/CEL*TAIV-TAIV/2,z=(j+.5)/CEL*TAIV-TAIV/2,h=sol(x_,z);W.humus[j*CEL+i]=h<.3?0:Math.max(.12,Math.min(1,1.15-h*.045))*(.75+.25*br(x_*.05,z*.05));W.herbe[j*CEL+i]=W.humus[j*CEL+i]*F.herbe*.8}
   W.arbres=[];for(let i=0;i<F.n;i++){const[x_,z]=libre(TAIV*.48,1.1);if(br(x_*.02+9,z*.02)<.38&&r()<.75)continue;const t=F.t[(r()*F.t.length)|0];W.arbres.push({x:x_,z,y:sol(x_,z),t,h:{feuillu:7,sapin:10,conifère:14,fougère:3.2,lépidodendron:22}[t]*(.6+r()*.7),s:1,f:0,g:r()*6.28,fr:r()})}
   const P_=PEUP[ep];for(const e in P_){const c=libre(70,1.2);for(let i=0;i<P_[e];i++){let q=ESP[e].reg=='h'||e=='humain'?[c[0]+(r()-.5)*26,c[1]+(r()-.5)*26]:libre();if(sol(...q)<.6)q=libre();nait(e,...q)}}
   if(P_.humain){let c=null;for(let i=0;i<400&&!c;i++){const q=libre(60,1.4);if(RIV.some(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<26)&&Math.abs(sol(q[0]+6,q[1])-sol(q[0]-6,q[1]))<1.6)c=q}c=c||libre(50,1.4);W.foyer={x:c[0],z:c[1],y:sol(...c),l:1};for(let i=0;i<(ep?2:3);i++)hutte();for(const a of W.A)if(a.e=='humain'){a.x=c[0]+(r()-.5)*14;a.z=c[1]+(r()-.5)*14}}W.maj=1};
@@ -915,9 +1017,11 @@ const createValley=()=>{const h2=(a,b)=>{let t=Math.imul(a*374761393+b*668265263
  const rive=a=>{let m=null,d=1e9;for(let i=0;i<50;i++){const p=RIV[(r()*RIV.length)|0],q=Math.hypot(p[0]-a.x,p[1]-a.z);if(q<d){d=q;m=p}}return m};
  const PAROLE={froid:['On gèle. Rentrons.','Rapproche-toi du feu.'],chaud:['Il fait trop chaud pour marcher.','Je cherche de l’ombre.'],nuit:['Bonne nuit.','Le ciel est clair ce soir.'],lune:['La Lune est énorme !','Je n’ai jamais vu la Lune si près.'],aurore:['Regarde, le ciel danse !','Ces lumières vertes, c’est beau.'],lourd:['Je suis si lourd aujourd’hui…','Porter du bois devient impossible.'],leger:['Regarde comme je saute haut !','Tout est léger.'],noir:['Où est passé le Soleil ?','Le ciel est noir depuis des jours.'],faim:['Il n’y a presque plus rien à manger.','Je vais pêcher.'],calme:['Belle journée.','Le village grandit.','Tu as vu le cerf près de l’eau ?','On construit une autre cabane ?','Le vent se lève.'],crue:['L’eau monte, courez !','Vers les hauteurs, vite !'],panne:['Plus une lumière ne s’allume.','La radio est muette.'],loup:['Attention, un prédateur !']};
  const parle=(a,c)=>{a.dit=PAROLE[c][(r()*PAROLE[c].length)|0];a.ditT=W.t+4.5};
- const decide=(a,E)=>{const e=ESP[a.e],hu=a.e=='humain';a.dec=.5+r()*1.4;a.but=null;
-  if(W.niv>1&&sol(a.x,a.z)<W.niv+1.2){const g=[0,1,2,3,4,5,6,7].map(i=>{const q=i*.785;return[a.x+Math.cos(q)*14,a.z+Math.sin(q)*14]}).sort((p,q)=>sol(...q)-sol(...p))[0];a.et='fuite';a.but=g;a.vite=1;if(hu&&r()<.2)parle(a,'crue');return}
-  const p=e.reg!='c'||a.e=='eryops'?pres(a,b=>ESP[b.e].reg=='c'&&b.et=='chasse'&&ESP[b.e].m>e.m*.25,26+Math.sqrt(e.h)*9):null;if(p){a.et='fuite';const d=Math.hypot(a.x-p.x,a.z-p.z)||1;a.but=[a.x+(a.x-p.x)/d*30,a.z+(a.z-p.z)/d*30];a.vite=1;a.peur=1;if(hu&&r()<.15)parle(a,'loup');return}a.vite=0;a.peur=Math.max(0,a.peur-.2);
+ const decide=(a,E)=>{const e=ESP[a.e],hu=a.e=='humain';a.dec=.5+r()*1.4;
+  if(W.niv>1&&sol(a.x,a.z)<W.niv+1.2){const g=[0,1,2,3,4,5,6,7].map(i=>{const q=i*.785;return[a.x+Math.cos(q)*14,a.z+Math.sin(q)*14]}).sort((p,q)=>sol(...q)-sol(...p))[0];a.et='fuite';a.reason='Montée des eaux';a.but=g;a.vite=1;if(hu&&r()<.2)parle(a,'crue');return}
+  const p=e.reg!='c'||a.e=='eryops'?pres(a,b=>ESP[b.e].reg=='c'&&b.et=='chasse'&&ESP[b.e].m>e.m*.25,26+Math.sqrt(e.h)*9):null;if(p){a.et='fuite';a.reason='Prédateur en chasse';const d=Math.hypot(a.x-p.x,a.z-p.z)||1;a.but=[a.x+(a.x-p.x)/d*30,a.z+(a.z-p.z)/d*30];a.vite=1;a.peur=1;if(hu&&r()<.15)parle(a,'loup');return}a.vite=0;a.peur=Math.max(0,a.peur-.2);
+  if(keepValleyGoal(a,W,E))return;
+  a.but=null;a.cib=null;a.goal=null;
   if(a.soif>.55&&E.eau&&!E.gel){const q=rive(a);if(q){a.et='boire';a.but=q;return}}
   if(E.gel&&a.soif>.8)a.soif=.55;// lèche la neige ou la glace
   const nuit=E.sh<-.08;
@@ -934,14 +1038,24 @@ const createValley=()=>{const h2=(a,b)=>{let t=Math.imul(a*374761393+b*668265263
   const fr=Math.max(0,(e.tb+12-E.Ta)/25),ch=Math.max(0,(E.Ta-e.th+6)/14);const abri=(a.et=='dort'||a.et=='abri'||a.et=='feu')&&a.e=='humain'&&W.foyer?.l;a.faim=Math.min(1.3,a.faim+dt*(e.reg=='c'?.0015:a.e=='humain'?.0022:.0032)*(.5+.5*g)*(a.et=='dort'?.45:1)*(1+fr));a.soif=Math.min(1.3,a.soif+dt*.0042*(1+ch)*(a.et=='dort'?.4:1));a.fat=Math.max(0,Math.min(1,a.fat+(a.et=='dort'?-.012:.0016*g)*dt));
   // limites physiques : gravité supportée selon la masse, température, air
   const gm=1+3.2*(70/e.m)**.25;let s=0,c='';if(a.faim>=1.25){s-=.012;c='de faim'}if(a.soif>=1.25){s-=.025;c='de soif'}if(g>gm){s-=.02*(g/gm-1)*6;c='écrasé par son poids'}if(E.Ta<e.tb-(abri?22:0)){s-=.006*(e.tb-E.Ta)/6;c='de froid'}if(E.Ta>e.th){s-=.008*(E.Ta-e.th)/5;c='de chaud'}if(E.o2<9){s-=.05;c='sans air'}if(S.co>4.85){s-=.03;c='asphyxié par le CO₂'}if(W.niv>.5&&W.niv-sol(a.x,a.z)>e.h*.9&&e.f!='v'){s-=.25;c='noyé'}if(a.age>(e.m>1e3?40:e.m<5?9:24)){s-=.01;c='de vieillesse'}a.sante=Math.min(1,a.sante+dt*(s||.01));if(a.sante<=0)return mort(a,c);
-  if(e.f=='v'){a.dec-=dt;if(!a.but||a.dec<0){a.dec=3+r()*5;a.but=[(r()*2-1)*120,(r()*2-1)*120];a.alb=E.sh<-.05||W.pluie>.6?0:(a.e=='mega'?2:9)+r()*16}const p=Math.atan2(a.but[1]-a.z,a.but[0]-a.x);let q=p-a.d;q=Math.atan2(Math.sin(q),Math.cos(q));a.d+=Math.max(-1,Math.min(1,q))*dt*1.2;const so=sol(a.x,a.z),vol_=E.air>.15&&g<gm*.9,cb=vol_?a.alb:0;a.al+=Math.max(-3*Math.sqrt(g),Math.min(2.5,cb-a.al))*dt;a.al=Math.max(0,a.al);a.v=a.al>.3?e.v*Math.sqrt(g/Math.max(.2,E.air)):0;a.et=a.al>.3?'vole':vol_?'posé':'cloué au sol';a.x+=Math.cos(a.d)*a.v*dt;a.z+=Math.sin(a.d)*a.v*dt;if(Math.abs(a.x)>150||Math.abs(a.z)>150)a.but=[0,0];a.y=Math.max(so,W.niv)+a.al;a.ph+=dt*(a.al>.3?(a.e=='mega'?40:e.m>5?3.2:11):0);a.faim=Math.min(.5,a.faim);a.soif=Math.min(.5,a.soif);return}
-  a.dec-=dt;if(a.dec<0)decide(a,E);let v=0;
+  if(e.f=='v'){a.dec-=dt;if(!a.but||a.dec<0){a.reason='';a.dec=3+r()*5;a.but=[(r()*2-1)*120,(r()*2-1)*120];observeValley(a,W,E,sol,cel);a.alb=E.sh<-.05||W.pluie>.6?0:(a.e=='mega'?2:9)+r()*16}const p=Math.atan2(a.but[1]-a.z,a.but[0]-a.x);let q=p-a.d;q=Math.atan2(Math.sin(q),Math.cos(q));a.d+=Math.max(-1,Math.min(1,q))*dt*1.2;const so=sol(a.x,a.z),vol_=E.air>.15&&g<gm*.9,cb=vol_?a.alb:0;a.al+=Math.max(-3*Math.sqrt(g),Math.min(2.5,cb-a.al))*dt;a.al=Math.max(0,a.al);a.v=a.al>.3?e.v*Math.sqrt(g/Math.max(.2,E.air)):0;a.et=a.al>.3?'vole':vol_?'posé':'cloué au sol';recordValley(a,W);a.x+=Math.cos(a.d)*a.v*dt;a.z+=Math.sin(a.d)*a.v*dt;if(Math.abs(a.x)>150||Math.abs(a.z)>150)a.but=[0,0];a.y=Math.max(so,W.niv)+a.al;a.ph+=dt*(a.al>.3?(a.e=='mega'?40:e.m>5?3.2:11):0);a.faim=Math.min(.5,a.faim);a.soif=Math.min(.5,a.soif);return}
+  a.dec-=dt;if(a.dec<0){
+    a.reason='';decide(a,E);observeValley(a,W,E,sol,cel);
+    if(a.et==='fuite'){a.goal=null;a.cib=null}
+    else if(!a.goal)setValleyGoal(a,W);
+    a.heading=undefined;recordValley(a,W);
+  }let v=0;
   if(a.cib&&(a.et=='chasse'||a.et=='parle')){if(a.cib.mort&&a.et=='chasse'){a.et='mange';}a.but=[a.cib.x+(a.et=='parle'?1:0),a.cib.z]}
-  if(a.but){const dx=a.but[0]-a.x,dz=a.but[1]-a.z,d=Math.hypot(dx,dz),pr=a.et=='chasse'||a.et=='mange'?Math.max(.9,e.h*.55+(a.cib?ESP[a.cib.e]?.h*.4||0:0)):a.et=='broute'||a.et=='boire'?1.2:.7;if(d>pr){const all=Math.sqrt(Math.min(1.6,Math.max(.16,g)))*(g>gm*.8?.5:1);v=(a.vite?e.c*(a.fat>.9?.6:1):e.v*(a.et=='porte'?.8:1))*all*(.6+.4*a.t)*(.5+.5*a.sante);let p=Math.atan2(dz,dx),q=p-a.d;q=Math.atan2(Math.sin(q),Math.cos(q));a.d+=Math.max(-1,Math.min(1,q*2))*dt*(a.vite?4:2.4);if(Math.abs(q)>1.2)v*=.35}else a.vite=0;
-   if(v==0||d<=pr)switch(a.et){case'broute':{const c=cel(a.x,a.z),m=Math.min(W.herbe[c],dt*.0011*Math.cbrt(e.m));W.herbe[c]-=m*.35;a.faim-=m/Math.cbrt(e.m)*42;if(a.faim<=.02||W.herbe[c]<.05)a.dec=0;break}case'boire':a.soif-=dt*.16;if(a.soif<=0)a.dec=0;else a.dec=Math.max(a.dec,.3);break;case'cueille':if(a.cib.fr>0){a.cib.fr-=dt*.012;a.faim-=dt*.05}if(a.faim<=0)a.dec=0;break;case'pêche':a.faim-=dt*.05*(E.gel?.5:1);if(a.faim<=0)a.dec=0;else a.dec=Math.max(a.dec,.4);break;case'chasse':if(a.cib&&!a.cib.mort){a.cib.sante-=dt*Math.min(2.5,.5+e.m/ESP[a.cib.e].m*.5);if(a.cib.sante<=0){mort(a.cib,'chassé par '+(a.e=='humain'?'un humain':'un '+ESP[a.e].n.toLowerCase()));a.cib.chair=1}}break;case'mange':if(a.cib?.chair>0){a.cib.chair-=dt*.05*Math.cbrt(e.m/ESP[a.cib.e].m);a.faim-=dt*.09;if(a.faim<=0)a.dec=0}else a.dec=0;break;case'coupe':a.cib.s-=dt*.05/Math.max(.5,g);if(a.cib.s<=.15){a.cib.s=0;a.porte=1;W.maj=1;a.dec=0}break;case'porte':a.porte=0;W.bois+=4;W.foyer.l=1;a.dec=0;break;case'bâtit':W.ch=(W.ch||0)+dt*.12;if(W.ch>=1&&W.bois>=12){W.ch=0;W.bois-=12;hutte();note('Une nouvelle cabane est construite.');a.dec=0}break}}
+  if(a.but){const dx=a.but[0]-a.x,dz=a.but[1]-a.z,d=Math.hypot(dx,dz),pr=a.et=='chasse'||a.et=='mange'?Math.max(.9,e.h*.55+(a.cib?ESP[a.cib.e]?.h*.4||0:0)):a.et=='broute'||a.et=='boire'?1.2:.7;if(d>pr){const all=Math.sqrt(Math.min(1.6,Math.max(.16,g)))*(g>gm*.8?.5:1);v=(a.vite?e.c*(a.fat>.9?.6:1):e.v*(a.et=='porte'?.8:1))*all*(.6+.4*a.t)*(.5+.5*a.sante);let p=Math.atan2(dz,dx);
+    if(d>1.45){
+      if(a.heading===undefined||W.t>=a.turnAt){a.heading=valleyHeading(a,p,W,sol);a.turnAt=W.t+.36}
+      p=a.heading;
+    }
+    let q=p-a.d;q=Math.atan2(Math.sin(q),Math.cos(q));a.d+=Math.max(-1,Math.min(1,q*2))*dt*(a.vite?4:2.4);if(Math.abs(q)>1.2)v*=.35}else a.vite=0;
+   if(v==0||d<=pr)switch(a.et){case'broute':{const c=cel(a.x,a.z),m=Math.min(W.herbe[c],dt*.0011*Math.cbrt(e.m));if(m>0)a.memory.food={x:a.x,z:a.z,until:W.t+50};W.herbe[c]-=m*.35;a.faim-=m/Math.cbrt(e.m)*42;if(a.faim<=.02||W.herbe[c]<.05)a.dec=0;break}case'boire':a.memory.water={x:a.but[0],z:a.but[1],until:W.t+180,source:a.id};a.soif-=dt*.16;if(a.soif<=0)a.dec=0;break;case'cueille':if(a.cib.fr>0){a.cib.fr-=dt*.012;a.faim-=dt*.05}if(a.faim<=0)a.dec=0;break;case'pêche':a.faim-=dt*.05*(E.gel?.5:1);if(a.faim<=0)a.dec=0;break;case'chasse':if(a.cib&&!a.cib.mort){a.cib.sante-=dt*Math.min(2.5,.5+e.m/ESP[a.cib.e].m*.5);if(a.cib.sante<=0){mort(a.cib,'chassé par '+(a.e=='humain'?'un humain':'un '+ESP[a.e].n.toLowerCase()));a.cib.chair=1}}break;case'mange':if(a.cib?.chair>0){a.cib.chair-=dt*.05*Math.cbrt(e.m/ESP[a.cib.e].m);a.faim-=dt*.09;if(a.faim<=0)a.dec=0}else a.dec=0;break;case'coupe':a.cib.s-=dt*.05/Math.max(.5,g);if(a.cib.s<=.15){a.cib.s=0;a.porte=1;W.maj=1;a.dec=0}break;case'porte':a.porte=0;W.bois+=4;W.foyer.l=1;a.dec=0;break;case'bâtit':W.ch=(W.ch||0)+dt*.12;if(W.ch>=1&&W.bois>=12){W.ch=0;W.bois-=12;hutte();note('Une nouvelle cabane est construite.');a.dec=0}break}}
   a.vv+=(v-a.vv)*Math.min(1,dt*4);a.v=a.vv;const nx=a.x+Math.cos(a.d)*a.v*dt,nz=a.z+Math.sin(a.d)*a.v*dt,prof=W.niv-sol(nx,nz);if(!E.gel&&E.eau&&prof>Math.max(.25,e.h*.4)&&prof>W.niv-sol(a.x,a.z)){a.d+=(a.id%2?1:-1)*dt*5;if(a.et!='fuite')a.but=null}else{a.x=Math.max(-150,Math.min(150,nx));a.z=Math.max(-150,Math.min(150,nz))}a.y=Math.max(sol(a.x,a.z),E.gel&&E.eau?W.niv:-99);a.ph+=a.v*dt/(e.h*.55)*(e.f=='m'?2:1);
   for(const b of W.A){if(b===a||b.mort||ESP[b.e].f=='v')continue;const dx=a.x-b.x,dz=a.z-b.z,R=(e.h+ESP[b.e].h)*.35,d=dx*dx+dz*dz;if(d<R*R&&d>1e-6&&a.cib!==b){const q=Math.sqrt(d),k=(R-q)/q*Math.min(1,dt*3);a.x+=dx*k;a.z+=dz*k}}};
- let acc=0;const pas=(DT)=>{const s=LAB.on&&false?LAB.etat():{...REEL,gG:S.gG,mS:S.mS,lS:S.lS,d:S.dE,kL:S.kL,mL:S.mL,rE:S.rE,oE:S.oE,mE:S.mE,bE:S.bE,co:S.co,ts:S.ts,hv:S.hv,ep:S.ep};if(W.ep!==S.ep||!W.A)debut(S.ep);W.Tm??=Monde.equil(s);acc+=DT;let E=env(s);const dt=.1;let n=0;while(acc>=dt&&n++<60){acc-=dt;W.t+=dt;if(W.poud){S.hv=s.hv=Math.max(0,S.hv-dt/600);if(!S.hv)W.poud=0}const cyc=Math.max(30,Math.min(3e3,240*10**s.rE/24));W.h+=dt/cyc;if(W.h>=1){W.h-=1;W.jour++}
+ let acc=0;const pas=(DT)=>{const s=LAB.on&&false?LAB.etat():{...REEL,gG:S.gG,mS:S.mS,lS:S.lS,d:S.dE,kL:S.kL,mL:S.mL,rE:S.rE,oE:S.oE,mE:S.mE,bE:S.bE,co:S.co,ts:S.ts,hv:S.hv,ep:S.ep};if(W.ep!==S.ep||!W.A)debut(S.ep);W.Tm??=Monde.equil(s);acc+=DT;let E=env(s);const dt=.1;let ticks=0;while(acc+1e-10>=dt&&ticks++<60){const n=++W.step;acc=Math.max(0,acc-dt);W.t=n*dt;if(W.poud){S.hv=s.hv=Math.max(0,S.hv-dt/600);if(!S.hv)W.poud=0}const cyc=Math.max(30,Math.min(3e3,240*10**s.rE/24));W.h+=dt/cyc;if(W.h>=1){W.h-=1;W.jour++}
    if(n%5==1){Monde.pas(W.Tm,Monde.params(s),dt*5/22);E=env(s);const c=br(W.t*.011,3.3)*.75+br(W.t*.05,8.1)*.25,hm=E.liquide>.05&&!E.evap?1:0;W.nuages+=((hm?Math.max(0,Math.min(1,(c-.3)*1.9+(E.evap?.6:0))):0)-W.nuages)*.06;W.pluie+=((W.nuages>.62&&E.air>.2&&hm?(W.nuages-.62)*2.6:0)-W.pluie)*.05;W.vent=.25+.5*br(W.t*.02,1)+W.pluie*.5;W.neige+=(E.Ta<0?W.pluie*.02:-.0016*Math.max(0,E.Ta))*.5*(1);W.neige=Math.max(0,Math.min(1,W.neige+(E.Ta<-12&&hm?.002:0)));
     const am=.34*Math.min(45,E.mareeR),mt=E.eau?am*Math.cos(4*Math.PI*W.h*1.035):0;W.niv+=((E.evap?-7:mt)-W.niv)*.08;W.flash*=.93;if(W.foyer&&W.pluie>.75)W.foyer.l=Math.max(.25,W.foyer.l-.004);
     const ft=Math.exp(-(((E.Ta-22)/15)**2)),li=E.lum,cf=Math.max(.15,Math.min(1.5,1+.45*Math.log2(10**s.co/425)/2)),F=FLORE[W.ep];for(let i=0;i<CEL*CEL;i++){const q=W.herbe[i],mx=W.humus[i]*F.herbe*(E.air>.3?1:0);let d=.0052*ft*li*cf*(mx-q)*(.3+q);if(E.Ta<-16||E.Ta>47||E.air<.1)d-=.01*q;if(mx<q)d-=.004*q;if(s.hv>.6)d-=.0016*q;W.herbe[i]=Math.max(.0,q+d)}
@@ -960,4 +1074,4 @@ const essaiVie=(o,sec)=>{const Vie=createValley(),g={};for(const k in S)g[k]=S[k
 OUT.life_experiment={d:'Small valley with plants, animals and people who follow simple rules. Apply the same world settings and read what survives. Illustration, not a prediction.',p:{...PROPM,latitude:P_('number','degrees'),minutes:P_('number','simulated minutes, 1 to 40; one day lasts 4 minutes')},q:[],f:a=>{const o=reglages(a);o.la_=nbr(a.latitude,45,-85,85,'latitude');const q=essaiVie(o,60*nbr(a.minutes,8,1,40,'minutes')),n=p=>Object.fromEntries(Object.entries(p).map(([k,v])=>[ESP[k].n,v]));return{before:n(q.a),after:n(q.b),air_C:q.T,vegetation:q.herbe,causes_of_death:q.cause,events:q.J,status:'illustration'}}};
 const testsVie=()=>{const q=(n,v,a,t,u='')=>({n,v,a,t,u,ok:Math.abs(v-a)<=t}),s=o=>Object.values(o).reduce((a,b)=>a+b,0),A=essaiVie({},240),B=essaiVie({gG:3.2,ep:2,co:Math.log10(700)},120),C_=essaiVie({lS:.35},200);return[q('Vie : aucun calcul invalide en 4 minutes',A.ok?1:0,1,0),q('Vie : part des êtres vivants qui restent, monde réel',s(A.b)/s(A.a),1,.4),q('Vie : à 3,2 fois la gravité, aucun tyrannosaure ne tient debout',B.b.trex||0,0,0),q('Vie : avec un Soleil réduit à 35 %, aucun lapin ne survit',C_.b.lapin||0,0,0)]};
 
-export{appelle as call,schemas as tools,transit,blackbodyRB,elementsRB,materialsRB};
+export{appelle as call,schemas as tools,transit,blackbodyRB,elementsRB,materialsRB,createValley,observeValley,valleyHeading};

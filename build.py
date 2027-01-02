@@ -8,14 +8,14 @@ import json, pathlib, re, sys
 R = pathlib.Path(__file__).resolve().parent
 rd = lambda p: (R / p).read_text(encoding='utf-8')
 M = sorted((R / 'src/modules').glob('*.js')); mod = lambda a, b: ''.join(m.read_text(encoding='utf-8') for m in M if a <= int(m.name[:2]) <= b)
-page = rd('src/page.html'); data = {**json.loads(rd('data/images.json')), **json.loads(rd('data/catalogues.json')), **json.loads(rd('data/living.json')), **json.loads(rd('data/worlds.json'))}
+page = rd('src/page.html'); data = {**json.loads(rd('data/images.json')), **json.loads(rd('data/catalogues.json')), **json.loads(rd('data/living.json')), **json.loads(rd('data/worlds.json')), **json.loads(rd('data/anatomy.json'))}
 CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; "
        "worker-src blob:; media-src blob:; connect-src http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'")
 DESC = ('Explorez en 3D le mouvement du Soleil, les planètes, les trous noirs et les trous de ver. '
-        'Simulateur libre et modifiable, utilisable hors ligne.')
+        'Simulateur libre hors ligne avec une vallée peuplée d’humains et d’animaux autonomes.')
 
 def html():
-    s = page
+    s = page.replace('/*OBSERVATORY*/', rd('src/observatory.css'))
     for tag, txt in (('/*MOTEUR*/', '/*<OUVRIER*/' + mod(1, 3) + '/*OUVRIER>*/\n'), ('/*MODULES*/', mod(4, 9)), ('/*ASSISTANT*/', mod(10, 11)),
                      ('/*SHADER*/', rd('src/shader.glsl').strip()), ('/*TEX*/', json.dumps(data))):
         assert s.count(tag) == 1, f'marker {tag} must appear once in src/page.html'
@@ -24,7 +24,7 @@ def html():
             f'<meta http-equiv="Content-Security-Policy" content="{CSP}">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             '<title>Rosen Bridge | Simulateur 3D de l’Univers, du Système solaire et des trous de ver</title>'
-            '<meta name="theme-color" content="#080f1c"><meta property="og:type" content="website">'
+            '<meta name="theme-color" content="#0c1619"><meta property="og:type" content="website">'
             '<meta property="og:title" content="Rosen Bridge · Laboratoire 3D open source">'
             '<meta property="og:image" content="https://raw.githubusercontent.com/aksilsmd/Rosen-Bridge/main/docs/images/transit.jpg">'
             f'<meta property="og:description" content="{DESC}">'
@@ -39,7 +39,7 @@ def engine():
         "const S={an:2027,jr:1,hr:13,ec:20.9,H0:67.4,Om:.315,w:-1,im:0,ib:1.5,iv:30,jj:9861,la_:45,gG:1,mS:1,lS:1,dE:1,kL:1,mL:1,rE:1.379,oE:23.44,mE:1,bE:1,co:2.63,ts:0,hv:0,ep:0,rc:-1,tc:.95,m1:35.6,m2:30.6,dm:440},tab=0,TB=[{carte:1}],motGL='',calm=true,gl={},cg={},cd={};let anim=null,pause=false;const maj=()=>{};",
         mod(1, 3), 'const P=Phys;', line(r'^const nf=.*$'), line(r'^const lon=.*$'), line(r'^const NM=.*$'),
         'const JB=2461406.5,jdBase=()=>JB+S.hr/24;', line(r'^const \{uni,dot,cr,sub\}=Ciel.*$'), line(r'^let CT=null.*$'),
-        mod(4, 9), 'export{appelle as call,schemas as tools,transit,blackbodyRB,elementsRB,materialsRB};', ''])
+        mod(4, 9), 'export{appelle as call,schemas as tools,transit,blackbodyRB,elementsRB,materialsRB,createValley,observeValley,valleyHeading};', ''])
 
 old = 0
 for p, t in (('index.html', html()), ('ai/engine.mjs', engine())):

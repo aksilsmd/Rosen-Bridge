@@ -18,7 +18,15 @@ An open-source 3D laboratory for spacetime, running in your browser with real as
 | Step out 20 years earlier and compare the real sky of both dates | Play cosmic history from the Big Bang to 10¹⁰⁰ years, or move by year, century or billion years | Plot formulas and solve equations of motion |
 | Test the paradox: a ball that hits its younger self | Change gravity, orbits, the Sun, the Moon or the air, and watch planets, climate, animals and people react, today or among dinosaurs | Let an AI run experiments and write the report |
 
-**Version 1.3** · Trace the Sun and eight planets in Galactic coordinates. Switch frames, download positions as CSV, explore the valley and search the element atlas. [Illustrated guide in French](docs/EXPLORATION.md) · [Design prototypes to open after unzipping](docs/studio.html) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+**Version 1.4** · [Field guide and diagrams in French](docs/FIELD.md) · [Illustrated tour](docs/EXPLORATION.md) · [Interactive mockups to open after unzipping](docs/studio.html) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+Open **Univers → Vie** to follow a villager or an animal. Advance by one second, check its current goal and inspect its recent decisions. Start a fire near the herd and compare individual responses in the JSON export.
+
+| 3D portrait | Deer in motion |
+|---|---|
+| ![Resident in the valley](docs/images/portrait.jpg) | ![Tracking a deer on the hillside](docs/images/stag.jpg) |
+
+Faces and hands use meshes adapted from MakeHuman. Procedural geometry shapes the animals and clothing. The simulation demonstrates local decision rules and their effects on movement and social interactions.
 
 Hover over any object for its details. The interface is in French for now: [translating it](ROADMAP.md) is the best first contribution.
 

@@ -26,3 +26,7 @@
 Images were resized and compressed. Catalogues were converted to compact binary. Galaxies slower than 400 km/s are left out unless their distance is known separately.
 
 If you hold rights on a dataset and want a change, please open an issue.
+
+## Valley anatomy
+
+The head and hand in [anatomy.json](anatomy.json) are adapted from the [MakeHuman base mesh](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj) by Data Collection AB, Joel Palmius and Jonas Hauquier, 2020. The source OBJ declares CC0. [Source identification and conversion](../docs/FIELD.md#anatomie-et-licence).

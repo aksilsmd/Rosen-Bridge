@@ -75,3 +75,55 @@ test('New MCP experiments expose bounded inputs and documented units',()=>{
   assert.ok(Math.abs(call('thermal_radiation',{kelvin:5772}).peak_nm-502)<.1);
   assert.equal(tools().length,19);
 });
+
+import { createValley, observeValley, valleyHeading } from '../ai/engine.mjs';
+test('Local fire alert reaches a peer beyond direct detection, then expires',()=>{
+  const a={id:1,e:'cerf',x:10,z:0}, b={id:2,e:'cerf',x:18,z:0,dec:1};
+  const W={A:[a,b],arbres:[{x:0,z:0,f:1}],t:1};
+  assert.ok(observeValley(a,W,{}));assert.ok(observeValley(b,W,{}));
+  assert.equal(b.et,'fuite');assert.ok(b.but[0]>18);assert.equal(b.memory.alert.source,1);
+  W.t=8;W.arbres=[];assert.equal(observeValley(b,W,{}),false);
+});
+test('A villager can learn a river location and route around a tree',()=>{
+  const a={id:1,e:'humain',x:0,z:0,y:0,et:'boire'},b={id:2,e:'humain',x:2,z:0,memory:{water:{x:10,z:0,until:42}}};
+  const W={A:[a,b],t:1,niv:0,arbres:[{x:1.35,z:0,s:1}],hutte:[]};
+  observeValley(a,W,{eau:true},()=>.5);
+  assert.deepEqual(a.but,[10,0]);assert.notEqual(valleyHeading(a,0,W,()=>0),0);
+});
+test('Agents decide independently of rendering, with bounded histories',()=>{
+  const sim=createValley();sim.debut(0);sim.pas(4);
+  const actors=sim.W.A.filter(a=>a.memory?.history.length);
+  assert.ok(actors.some(a=>a.e==='humain')&&actors.some(a=>a.e==='cerf'));
+  assert.ok(actors.every(a=>a.memory.history.length<=6));
+});
+test('Valley clock keeps its substeps across frames and clears them on reset',()=>{
+  const sim=createValley();
+  sim.debut(0);
+  sim.pas(.09);
+  assert.equal(sim.W.step,0);
+  sim.debut(0);
+  sim.pas(.01);
+  assert.equal(sim.W.step,0);
+  for(let i=0;i<99;i++)sim.pas(.01);
+  assert.equal(sim.W.t,1);
+  assert.equal(sim.W.step,10);
+  const clouds=sim.W.nuages;
+  sim.debut(0);
+  sim.pas(1);
+  assert.equal(sim.W.nuages,clouds);
+});
+test('A villager keeps a reachable timber goal until fire forces evacuation',()=>{
+  const sim=createValley();sim.debut(0);
+  const W=sim.W,a=W.A.find(b=>b.e==='humain');
+  const tree={x:a.x+1,z:a.z,s:1,f:0,h:5,fr:.5,t:'feuillu'};
+  W.arbres.push(tree);
+  Object.assign(a,{dec:0,et:'coupe',goal:{action:'coupe',until:30},cib:tree,but:[a.x,a.z],faim:0,soif:0,fat:0});
+  sim.pas(2);
+  assert.equal(a.et,'coupe');
+  assert.ok(tree.s<.96);
+  tree.f=.1;
+  sim.pas(2);
+  assert.equal(a.et,'fuite');
+  assert.equal(a.goal,null);
+  assert.equal(a.cib,null);
+});

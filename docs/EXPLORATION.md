@@ -1,4 +1,4 @@
-# Rosen Bridge 1.3 · Du disque galactique à la matière
+# Rosen Bridge 1.4 · Du disque galactique à la matière
 
 [Accueil](../README.fr.md) · [Code source](../src/modules) · [Contribuer](../CONTRIBUTING.md) · [Validation](VALIDATION.md)
 
@@ -54,9 +54,9 @@ L’éclairage dépend de la géométrie. La couverture nuageuse, la granulation
 | ![Lac et collines](images/vista.jpg) | ![Habitants et prairie](images/valley.jpg) |
 | ![Arbre proche](images/canopy.jpg) | ![Habitant suivi](images/portrait.jpg) |
 
-Dans **Univers → Vie**, sélectionne **Aujourd’hui**, puis **Portrait** ou **Observer un arbre**. Les profils de densité ne modifient que le nombre et la largeur des brins dessinés. La quantité d’herbe disponible pour les herbivores reste identique. Un écran sans GPU dédié peut bénéficier du mode Économie.
+Dans **Univers → Vie**, sélectionne **Aujourd’hui**, puis **Portrait** ou **Arbre proche**. Les profils de densité ne modifient que le nombre et la largeur des brins dessinés. La quantité d’herbe disponible pour les herbivores reste identique. Un écran sans GPU dédié peut bénéficier du mode Économie.
 
-Les sections elliptiques du corps, des vêtements et du visage sont reliées par des triangles. Les membres animés utilisent encore des volumes simplifiés. Le relief lointain est décoratif. Les maisons proches qui coupent la ligne de vue peuvent être masquées quand la caméra suit un sujet. Les dix arbres admissibles les plus proches à moins de 38 m reçoivent des branches et des feuilles supplémentaires. Le vent anime le feuillage dans le shader. La scène n’est ni une reconstruction géographique ni une prévision biologique.
+Le [guide de terrain](FIELD.md) décrit le suivi, la mémoire des individus et les maillages de la tête et des mains. Les vêtements et les corps des animaux utilisent des sections reliées par des triangles. Le relief lointain est décoratif. Les maisons proches qui coupent la ligne de vue peuvent être masquées quand la caméra suit un sujet. Les dix arbres admissibles les plus proches à moins de 38 m reçoivent des branches et des feuilles supplémentaires. Le vent anime le feuillage dans le shader. La scène n’est ni une reconstruction géographique ni une prévision biologique.
 
 ## 04 · De quoi la matière est-elle faite ?
 

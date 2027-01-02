@@ -1,5 +1,12 @@
 # Changelog · Journal des versions
 
+## 1.4.0 · La vallée vivante
+
+- Added indexed human and animal meshes, three head resolutions, two hand resolutions, articulated sleeves, slope-aware steps and local material coordinates.
+- Added short-term goals, fire warnings, shared water locations, local obstacle avoidance and a bounded decision history. Kept the simulation clock across display frames.
+- Redesigned navigation across the laboratory. Added search, subject selection, a live inspector, one-second advance and JSON export.
+- [Field notes and credits](docs/FIELD.md) · [Interactive gallery](docs/studio.html) · [Validation](docs/VALIDATION.md)
+
 ## 1.3.0 · Orbites et matière
 
 - Linked Galactic and heliocentric trajectory views, a separate Galactic clock, keyboard controls and CSV export.

@@ -18,7 +18,15 @@ Un laboratoire 3D libre de l’espace-temps, dans ton navigateur, avec de vraies
 | Ressortir 20 ans plus tôt et comparer le vrai ciel des deux dates | Jouer l’histoire du cosmos, du Big Bang à 10¹⁰⁰ ans, ou avancer par année, siècle ou milliard d’années | Tracer des formules et résoudre des équations |
 | Tester le paradoxe : une boule qui se percute elle-même | Changer la gravité, les orbites, le Soleil, la Lune ou l’air, et voir réagir planètes, climat, animaux et humains, aujourd’hui ou au temps des dinosaures | Laisser une IA mener des expériences et rédiger le compte rendu |
 
-**Version 1.3** · Suis le Soleil et ses huit planètes dans la Voie lactée. Change de repère, exporte les positions en CSV, explore la vallée et cherche un élément dans l’atlas. [Visite illustrée](docs/EXPLORATION.md) · [Maquettes interactives à ouvrir après extraction](docs/studio.html) · [Contribuer](CONTRIBUTING.md) · [Versions](CHANGELOG.md)
+**Version 1.4** · [Guide de terrain et schémas](docs/FIELD.md) · [Visite illustrée](docs/EXPLORATION.md) · [Maquettes interactives après extraction](docs/studio.html) · [Contribuer](CONTRIBUTING.md) · [Versions](CHANGELOG.md)
+
+Dans **Univers → Vie**, suis un habitant ou un animal. Avance d’une seconde pour voir son objectif, sa santé et ses besoins. Déclenche un incendie près du troupeau et compare les décisions des individus dans le journal exporté en JSON.
+
+| Portrait en 3D | Cerf en mouvement |
+|---|---|
+| ![Habitant de la vallée](docs/images/portrait.jpg) | ![Cerf suivi dans la prairie](docs/images/stag.jpg) |
+
+Les visages et les mains utilisent des maillages adaptés de MakeHuman. Les vêtements et les animaux sont générés par le moteur. Ces scènes illustrent les effets de règles locales sur les déplacements et les interactions.
 
 Passe le curseur sur un objet pour voir sa fiche.
 

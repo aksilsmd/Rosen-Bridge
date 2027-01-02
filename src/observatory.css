@@ -1,0 +1,82 @@
+/* A permanent scene switcher on large screens, a scrollable strip on mobile. */
+:root{--bg:#0b1115;--pan:#111b20;--ink:#f3f5ef;--mut:#a5babd;--line:#293a3e;--ac:#93e5c4;--b:#a0e2d9}
+body{font:15px/1.48 system-ui,sans-serif}
+header{background:#0d171c}
+#tete h1{display:flex;align-items:center;font-size:19px;letter-spacing:-.7px;gap:10px}
+#tete svg{width:34px;height:34px;color:var(--ac)}
+button,select,.tx{border:1px solid #35464c;border-radius:9px;min-height:39px;font:550 14px/1.32 system-ui;background:#17252b}
+button:hover{background:#25393e}
+button.p,button[aria-selected=true],#fam button[aria-pressed=true]{background:var(--ac);color:#08261e;border-radius:9px;border-color:transparent}
+#orbitOpen{background:transparent;color:var(--b);border-color:#376459}
+#fam button{font-size:14px;min-height:37px;white-space:nowrap}
+#tabs button{white-space:nowrap}
+#pan{padding:21px;border-left:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#466062 transparent}
+#pan #ti{font-size:25px;letter-spacing:-.8px}
+#pan #ex{color:var(--mut);font-size:14px}
+#pan label{font-size:14px}
+#pan .r b{font-size:17px}
+#pan .r{padding:12px 0}
+#pan .r .t{border-radius:5px;font-weight:600}
+#pan select{color:#ebf3ee}
+#hor{background:#091619df;border-radius:15px;padding:8px 10px 8px 15px;box-shadow:0 6px 24px #0003;bottom:15px;left:15px}
+#hor button{border:1px solid #ffffff25;background:#ffffff0b}
+#hor #hm{background:#93e5c4;color:#08261e}
+#hd{font-size:14px}
+#place{display:block;color:var(--b);font-size:11px;letter-spacing:1.75px;font-weight:700;text-transform:uppercase;margin-bottom:8px}
+#fieldTools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+#fieldTools button{padding:8px}
+#fieldTools #closeActor{background:#25463f;color:#b1f3ce;border-color:#416960}
+#fieldRead{position:absolute;left:16px;top:15px;padding:13px 15px;width:min(254px,43%);background:linear-gradient(124deg,#0b1719ec,#0a181aba);border:1px solid #fff3;border-radius:14px;box-shadow:0 8px 18px #0001;pointer-events:none;color:#faffff;line-height:1.4}
+#fieldRead b{font-size:18px;display:block;letter-spacing:-.4px}
+#fieldRead small{font-size:11px;color:#a6f6d2;letter-spacing:1.2px;text-transform:uppercase}
+#fieldRead span{font-size:13px}
+#fieldRead .track{height:4px;background:#ffffff29;flex:1;border-radius:2px;overflow:hidden}
+#fieldRead i{display:block;height:100%;background:#8ee4bb}
+#fieldRead .gauge{display:flex;gap:9px;align-items:center;margin-top:8px;font-size:12px}
+#fieldRead .gauge label{margin:0;width:42px}
+#fieldRead .gauge em{font-size:11px;font-style:normal;text-align:right;width:36px;font-variant-numeric:tabular-nums}
+.cine #fieldRead{display:none}
+#pan details{border-top:1px solid var(--line);margin:14px 0 0;padding:12px 0 2px}
+#pan summary{font-weight:620;cursor:pointer}
+#traceList{padding:0;list-style:none;color:var(--mut);font-size:13px}
+#traceList li{border-left:2px solid #3c7263;padding:3px 8px;margin:6px 0}
+#traceList strong{color:var(--b);margin-right:6px}
+#fieldMode{margin:8px 0}
+#fieldMode button{flex:1}
+#fieldMode button[aria-pressed=true]{background:#24483d;color:#b4ffda}
+#launch{color:var(--mut);font-size:13px}
+@media(min-width:1051px){
+ body:not(.cine) header{display:contents}
+ body:not(.cine){display:grid;grid-template-rows:68px minmax(0,1fr);grid-template-columns:166px minmax(0,1fr)}
+ #nav{display:contents}
+ #tete{grid-row:1;grid-column:1/3;background:#101b20;padding:0 20px;gap:10px;border-bottom:1px solid var(--line);flex-wrap:nowrap}
+ #tete h1{margin-right:auto}
+ #fam{position:absolute;top:15px;left:218px;width:calc(100% - 535px);gap:1px;z-index:1}
+ #tabs{grid-row:2;grid-column:1;display:flex;flex-direction:column;padding:23px 10px;overflow-y:auto;gap:6px;border-right:1px solid var(--line)}
+ #tabs:before{content:'SIMULATIONS';font-size:10px;letter-spacing:1.9px;padding:0 10px 11px;color:var(--mut);font-weight:bold}
+ #tabs button{background:none;color:#bdcdce;text-align:left;border:0;white-space:normal;flex:none;padding:11px 12px}
+ #tabs button:before{content:'•';margin-right:9px;color:#668185}
+ #tabs button[aria-selected=true]{color:var(--ac);background:#19362f}
+ #tabs button[aria-selected=true]:before{color:var(--ac)}
+ #tabs button:hover{background:#1b2b30}
+ main{grid-column:2;grid-row:2;grid-template-columns:minmax(0,1fr) clamp(315px,26vw,392px)}
+}
+@media(max-width:1050px){
+ #tete h1{font-size:17px}#tete h1 svg{width:27px}
+ #nav{gap:4px;width:100%}#tete{gap:5px}
+ #fam button,#tabs button{min-height:34px;padding:6px 10px;font-size:13px;flex-shrink:0}
+}
+@media(max-width:860px){
+ header{gap:5px;padding:7px 10px}#pan{padding:16px 18px}
+ main{grid-template-rows:52% minmax(0,1fr)}
+ #tete h1{gap:4px;font-size:15px;margin-right:auto}
+ #tete button{padding:5px 8px}
+ #launch{font-size:0!important}#launch:after{content:'Aller';font-size:13px}
+ #fieldRead{top:8px;left:8px;padding:6px 10px;width:fit-content;max-width:48%}
+ #fieldRead b{font-size:14px}#fieldRead small{font-size:9px}#fieldRead .gauge{display:none}
+ #hor{bottom:8px;left:8px;padding:4px 8px}
+ #hor button{min-height:35px}
+ #pan #ti{font-size:21px}
+}
+@media(max-width:380px){#tete h1 svg{display:none}#tete button{font-size:12px;padding:4px}}
+@media(max-height:510px) and (max-width:1050px){header{flex-direction:row}#tete{max-width:140px}#tete button{display:none}main{grid-template-columns:minmax(0,1fr) 288px;grid-template-rows:100%}}

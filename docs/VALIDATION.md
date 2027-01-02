@@ -54,7 +54,7 @@ We list them because they show what the checks are for.
 - Kerr integration in `r` amplified rounding errors (shadow 24% too wide); rewritten in `1/r`.
 - Forecast fan too narrow, because the model ignored its own uncertainty.
 
-## Version 1.3 · Reproduction
+## Version 1.4 · Reproduction
 
 Run these commands from the repository root.
 
@@ -63,7 +63,7 @@ python3 build.py --check
 node --test tests/engine.test.mjs
 ```
 
-The 15 Node tests include the 79 built-in engine checks. The browser has 100 built-in checks with full WebGL support. These counts overlap. A pass establishes agreement within the specified tolerances. It does not validate every physical hypothesis.
+The 20 Node tests include the 79 built-in engine checks. The browser has 100 built-in checks with full WebGL support. These counts overlap. A pass establishes agreement within the specified tolerances. It does not validate every physical hypothesis.
 
 For the optional browser test, use a Python environment with Playwright and Chromium installed. Set CHROMIUM to the browser executable path if needed.
 
@@ -73,4 +73,4 @@ python3 -m playwright install chromium
 python3 tests/browser.py
 ```
 
-The browser test opens the ground view directly, checks that verification preserves the active population, filters the catalogue, downloads coordinates and opens the design gallery. Also inspect the [reference captures](EXPLORATION.md) for visual defects. Firefox, Safari, physical phones and discrete graphics cards remain to be tested.
+The browser test opens the ground view directly, advances one second, reads an exported decision log, checks that verification preserves the active population, searches simulations, filters the catalogue, downloads coordinates and opens the design gallery. Also inspect the [reference captures](EXPLORATION.md) for visual defects. Firefox, Safari, physical phones and discrete graphics cards remain to be tested.
